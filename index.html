@@ -49,10 +49,60 @@ let SL={on:0,t:0,v:0,dx:0,dz:0,cd:0,cp:0,gl:0,sg:0},crK=0,onG=true,bobT=0,bobA=0
 const rnd=()=>(s=(s*16807)%2147483647)/2147483647,vel=new T.Vector3(),keys={},ray=new T.Ray(),sph=new T.Sphere(new T.Vector3(),.55),v3=new T.Vector3();
 const MAXHP=70,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NET={base:null,avail:undefined,room:null,code:'',draft:'',active:false,mode:'br',seed:7,t0:0,me:'',peak:1,warm:0,tm:0,pc:0,cn:false,sn:0,hseq:Math.floor(Math.random()*9e5)*10,dn:Math.floor(Math.random()*9e5)*10,pend:{},hits:{},shot:null,seenGo:{}},REM=new Map(),partyZ=()=>NET.active&&mode=='z';
-function netInit(){return new Promise(res=>{try{if(!window.claude||!window.claude.use){NET.avail=false;NET.why='nouse';res(false);return}let done=false;const fin=r=>{if(done)return;done=true;NET.base=r||null;NET.avail=!!r;NET.why=r?'':'denied';if(TM.cx)tmDraw();res(!!r)};setTimeout(()=>{if(!done){NET.avail=NET.base?true:false;NET.why=NET.base?'':'slow';done=true;if(TM.cx)tmDraw();res(!!NET.base)}},12000);window.claude.use('room').then(fin).catch(()=>fin(null))}catch(e){NET.avail=false;NET.why='nouse';res(false)}})}
+/* v176 PEER-TO-PEER ROOMS. Used when the claude.ai artifact room is not there (GitHub Pages, any normal website) or not allowed for this viewer.
+   It offers the same small room object the game already uses: presence(patch), peers(), connected(), leave(), on top of WebRTC (PeerJS, free public matchmaking server).
+   The first player to open a room code becomes the host (a PeerJS id made from the code); everybody else connects to that id. The host keeps the table of everyone's state and
+   sends changes to all. If the host leaves, the others pick a new host within a few seconds. */
+const P2P={lib:null,base:{join:n=>p2pJoin(n)}};
+function p2pLoad(){if(window.Peer)return Promise.resolve(window.Peer);if(P2P.lib)return P2P.lib;
+ P2P.lib=new Promise((res,rej)=>{const urls=(window.APE_PEERLIB?[window.APE_PEERLIB]:[]).concat(['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']);let i=0;
+  const next=()=>{if(window.Peer){res(window.Peer);return}if(i>=urls.length){P2P.lib=null;rej({code:'p2p_lib'});return}const sc=document.createElement('script');sc.src=urls[i++];sc.onload=next;sc.onerror=()=>{sc.remove();next()};document.head.appendChild(sc)};next()});
+ return P2P.lib}
+function p2pJoin(name){return p2pLoad().then(Peer=>new Promise((resolve,reject)=>{
+ const hid='drawnape-v1-'+String(name).toLowerCase().replace(/[^a-z0-9-]/g,''),opt=Object.assign({debug:0},window.APE_PEER||{});
+ const R={host:false,id:'',pe:null,hc:null,conns:new Map(),tab:new Map(),dirty:new Set(),gone:[],my:{},pend:null,ok:false,dead:false,att:0,tm:[],seen:0,sent:0};
+ let settled=false;const done=(ok,e)=>{if(settled)return;settled=true;if(ok)resolve(api);else reject(e)};
+ const later=(f,ms)=>{const t=setTimeout(f,ms);R.tm.push(t);return t};
+ const merge=(o,p)=>{for(const k in p){const v=p[k];if(v==null)delete o[k];else o[k]=v}};
+ const kill=()=>{const hc=R.hc,pe=R.pe,cs=[...R.conns.values()];R.hc=null;R.pe=null;R.ok=false;R.conns.clear();try{if(hc)hc.close()}catch(e){}for(const c of cs)try{c.close()}catch(e){}try{if(pe)pe.destroy()}catch(e){}};
+ /* try again in a moment (first the host spot, then as a guest); after a few failures give up on a first join, but keep trying after a drop */
+ const retry=()=>{if(R.dead)return;kill();R.att++;if(R.att<4)later(establish,350+Math.random()*700);else if(!settled){R.att=0;done(false,{code:'upstream_error'})}else{R.att=0;later(establish,4000)}};
+ const hostConn=c=>{
+  c.on('open',()=>{if(R.dead||R.pe==null)return;R.conns.set(c.peer,c);c.seen=Date.now();R.tab.set(c.peer,{});R.dirty.add(c.peer);const s={};for(const [k,v] of R.tab)s[k]=v;try{c.send({t:'s',s,full:1,g:[]})}catch(e){}});
+  c.on('data',m=>{c.seen=Date.now();if(!m||m.t!=='p'||!m.p||typeof m.p!='object')return;const o=R.tab.get(c.peer);if(!o)return;let n=0;try{n=JSON.stringify(m.p).length}catch(e){return}if(n>6000)return;merge(o,m.p);R.dirty.add(c.peer)});
+  const drop=()=>{if(R.conns.get(c.peer)===c){R.conns.delete(c.peer);R.tab.delete(c.peer);R.dirty.delete(c.peer);R.gone.push(c.peer)}};
+  c.on('close',drop);c.on('error',drop)};
+ const asHost=()=>{let pe;try{pe=new Peer(hid,opt)}catch(e){retry();return}R.pe=pe;let opened=false;
+  pe.on('open',id=>{if(R.pe!==pe)return;opened=true;R.host=true;R.id=id;R.tab.clear();R.tab.set(id,R.my);R.dirty.clear();R.dirty.add(id);R.gone=[];R.ok=true;R.att=0;R.seen=Date.now();done(true)});
+  pe.on('connection',c=>{if(R.pe===pe&&!R.dead)hostConn(c)});
+  pe.on('disconnected',()=>{if(R.pe===pe&&!R.dead)try{pe.reconnect()}catch(e){}});
+  pe.on('error',err=>{if(R.pe!==pe||R.dead)return;if(!opened){if(err&&err.type=='unavailable-id'){try{pe.destroy()}catch(e){}R.pe=null;asGuest()}else retry()}})};
+ const asGuest=()=>{let pe;try{pe=new Peer(undefined,opt)}catch(e){retry();return}R.pe=pe;let joined=false;
+  later(()=>{if(!joined&&R.pe===pe&&!R.dead)retry()},7000);
+  pe.on('open',id=>{if(R.pe!==pe||R.dead)return;const c=pe.connect(hid,{reliable:true,serialization:'json'});R.hc=c;
+   c.on('open',()=>{if(R.hc!==c||R.dead)return;joined=true;R.host=false;R.id=id;R.tab.clear();R.tab.set(id,R.my);R.pend=Object.assign({},R.my);R.ok=true;R.att=0;R.seen=Date.now();done(true)});
+   c.on('data',m=>{R.seen=Date.now();if(!m||m.t!=='s'||!m.s||typeof m.s!='object')return;if(m.full){R.tab.clear();R.tab.set(R.id,R.my)}for(const k in m.s){if(k!==R.id)R.tab.set(k,m.s[k])}if(Array.isArray(m.g))for(const g of m.g)R.tab.delete(g)});
+   c.on('close',()=>{if(R.hc===c&&!R.dead){R.hc=null;R.ok=false;R.tab.clear();later(establish,300+Math.random()*1200)}});c.on('error',()=>{})});
+  pe.on('disconnected',()=>{if(R.pe===pe&&!R.dead)try{pe.reconnect()}catch(e){}});
+  pe.on('error',err=>{if(R.pe!==pe||R.dead)return;if(!joined)retry()})};
+ const establish=()=>{if(R.dead)return;kill();R.tab.clear();asHost()};
+ const tick=()=>{if(R.dead)return;const now=Date.now();
+  if(R.host&&R.ok){if(R.dirty.size||R.gone.length||now-R.sent>1500){const s={};for(const k of R.dirty){const v=R.tab.get(k);if(v)s[k]=v}const m={t:'s',s,g:R.gone};R.dirty.clear();R.gone=[];R.sent=now;for(const c of R.conns.values())try{c.send(m)}catch(e){}}
+   for(const c of [...R.conns.values()])if(now-c.seen>15000){try{c.close()}catch(e){}if(R.conns.get(c.peer)===c){R.conns.delete(c.peer);R.tab.delete(c.peer);R.gone.push(c.peer)}}}
+  else if(R.hc&&R.ok){if(R.pend||now-R.sent>2000){const p=R.pend||{};R.pend=null;R.sent=now;try{R.hc.send({t:'p',p})}catch(e){}}
+   if(now-R.seen>8000){R.ok=false;R.tab.clear();later(establish,200+Math.random()*600);R.seen=now+60000}}};
+ const iv=setInterval(tick,50),ph=()=>api.leave();addEventListener('pagehide',ph);
+ const api={
+  presence(p){if(!R.dead&&p&&typeof p=='object'){merge(R.my,p);if(R.host)R.dirty.add(R.id);else{R.pend=R.pend||{};for(const k in p)R.pend[k]=p[k]}}return Promise.resolve()},
+  peers(){const o=[];let me=false;for(const [k,v] of R.tab){const m=k===R.id;if(m)me=true;o.push({peer:k,presence:m?R.my:v,isMe:m,sameTab:m,guest:false})}if(!me)o.push({peer:R.id||'me',presence:R.my,isMe:true,sameTab:true,guest:false});return o},
+  connected(){return !!R.ok},
+  leave(){if(R.dead)return;R.dead=true;clearInterval(iv);R.tm.forEach(clearTimeout);removeEventListener('pagehide',ph);kill()}};
+ establish()}))}
+function netInit(){return new Promise(res=>{const p2p=()=>{NET.base=P2P.base;NET.p2p=true;NET.avail=true;NET.why='';if(TM.cx)tmDraw();res(true)};
+ try{if(!window.claude||!window.claude.use){p2p();return}let done=false;const fin=r=>{if(done)return;done=true;if(r){NET.base=r;NET.p2p=false;NET.avail=true;NET.why='';if(TM.cx)tmDraw();res(true)}else p2p()};setTimeout(()=>{if(!done){done=true;if(NET.base){NET.avail=true;NET.why='';if(TM.cx)tmDraw();res(true)}else p2p()}},12000);window.claude.use('room').then(fin).catch(()=>fin(null))}catch(e){p2p()}})}
 function netCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.random()*A.length|0];return c}
 function netPres(p){if(NET.room)try{NET.room.presence(p).catch(()=>{})}catch(e){}}
-const NETMSG={not_permitted:'Private rooms are only open to people the owner has invited. Ask for an invite, then reload.',not_granted:'Private rooms are only open to people the owner has invited. Ask for an invite, then reload.',revoked:'Your access changed - reload the page and try again',limit_reached:'Rooms are busy - try again in a moment',upstream_error:'The room server did not answer - try again'};
+const NETMSG={not_permitted:'Private rooms are only open to people the owner has invited. Ask for an invite, then reload.',not_granted:'Private rooms are only open to people the owner has invited. Ask for an invite, then reload.',revoked:'Your access changed - reload the page and try again',limit_reached:'Rooms are busy - try again in a moment',upstream_error:'The room server did not answer - try again',p2p_lib:'Online rooms could not start here. Check your internet and try again (inside Claude you need an invite, or use the GitHub link)'};
 async function netJoin(code){if(!NET.base){msg='Checking room access...';NET.code=code;tmDraw();await netInit();NET.code=''}if(!NET.base){msg='Private rooms are only open to people the owner has invited. Ask for an invite, then reload.';tmDraw();return}  netLeave();NET.code=code;tmDraw();  try{let r;for(let k=0;;k++){try{r=await NET.base.join('ape-'+code.toLowerCase());break}catch(e){if(k<2&&e&&(e.code=='upstream_error'||e.code=='limit_reached')){await new Promise(z=>setTimeout(z,1200*(k+1)));if(NET.code!==code)return;continue}throw e}}if(NET.code!==code){try{r.leave()}catch(e){}return}
   NET.room=r;NET.me='';NET.warm=Date.now()+2500;NET.seenGo={};NET.pc=0;msg='Joined room '+code+' - share the code with friends';netStart(mode)}
  catch(e){NET.code='';const c=(e&&e.code)||'error';msg=NETMSG[c]||('Could not join the room ('+c+')')}
@@ -559,8 +609,8 @@ function tmEnter(){if(TM.page=='inbox'&&TM.row==0){ibDelete();return}
  FB.st='';TM.page='fb';TM.row=0;snd('click',.7);tmDraw()}
 function tmNameSync(){$('pn').value=pname||'Player';makeDummy();tmDraw()}
 /* ---- terminal: Send Invite (copies a ready-made message with the game link + a room code) */
-const INV={st:'',code:'',warn:'',txt:'',url:'https://claude.ai/artifact/8guM7sdeRc54xQfgiN59Cn'};
-function invText(code){return 'Join me in Drawn Ape VR!\n1) Open '+INV.url+' (sign in to claude.ai with the email I invited)\n2) Walk to the computer in the lobby, pick "Private Room: code" and type: '+code+'\nSee you there!'}
+const INV={st:'',code:'',warn:'',txt:'',url:window.claude&&window.claude.use?'https://claude.ai/artifact/8guM7sdeRc54xQfgiN59Cn':location.href.split(/[?#]/)[0],p2p:!(window.claude&&window.claude.use)};
+function invText(code){return 'Join me in Drawn Ape VR!\n1) Open '+INV.url+(INV.p2p?'':' (sign in to claude.ai with the email I invited)')+'\n2) Walk to the computer in the lobby, pick "Private Room: code" and type: '+code+'\nSee you there!'}
 function invCopy(t){return new Promise(res=>{let done=false;const fb=()=>{if(done)return;done=true;try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();res(!!ok)}catch(e){res(false)}};try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{done=true;res(true)},fb);else fb()}catch(e){fb()}})}
 function invSend(){let code=NET.code;INV.warn='';
  if(!code){code=netCode();if(NET.avail===false)INV.warn='You are not in a room: private rooms need an invite for you too';else netJoin(code)}
