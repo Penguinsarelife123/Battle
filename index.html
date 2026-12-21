@@ -72,7 +72,7 @@ const STR=[
  ['vd','View distance',ST4,['Fog comes in close (45%).','70% of the normal view distance.','The normal view distance.','Sees 35% farther before the fog.'],'How far you see before fog'],
  ['vfx','VFX detail',ST4,['No bullet holes, tiny explosions.','Fewer bullet holes, splats and sparks.','Normal bullet holes, splats and explosions.','More of everything.'],'Bullet holes, splats, explosions'],
  ['shd','Shader detail',ST4,['Flat lighting. Fastest.','Normal shading.','Realistic shading (PBR).','Realistic shading plus a glossy clear-coat.'],'Shading style (new games)'],
- ['mus','Music volume',null,['How loud the music is.'],'Music loudness'],
+ ['mus','Music volume',null,['How loud the music is. In game: [ and ] change it, \\ turns it on or off.'],'Music loudness'],
  ['sfx','Effects volume',null,['How loud shots, steps and other sounds are.'],'Sound effects loudness'],
  ['sens','Mouse sensitivity',null,['How fast the mouse turns the camera (PC).'],'Mouse look speed (PC)']];
 const STRM={};STR.forEach(r=>STRM[r[0]]=r);
@@ -1444,7 +1444,7 @@ function buildLobby(){TM.page='main';TM.row=14;TM.dd=false;TM.edit=false;TM.keys
  [['▲','up'],['▼','down'],['◀','left'],['▶','right'],['ENTER','enter']].forEach(([lab,id],i)=>{const kx=TM.x-1.6+i*.8,kz=TZ+.45,k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');x.fillStyle='#262b33';x.fillRect(0,0,128,128);x.strokeStyle='#59616e';x.lineWidth=6;x.strokeRect(3,3,122,122);x.fillStyle='#e9eef5';x.textAlign='center';x.textBaseline='middle';x.font=(id=='enter'?'bold 30px':'bold 62px')+' system-ui';x.fillText(lab,64,66);
   const kt=new T.CanvasTexture(k);kt.encoding=T.sRGBEncoding;const g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.7,.1,.6),new T.MeshStandardMaterial({color:0x2b3038,roughness:.5})),tp=new T.Mesh(new T.PlaneGeometry(.62,.52),new T.MeshBasicMaterial({map:kt}));b.position.y=.95;tp.rotation.x=-Math.PI/2;tp.position.y=1.002;g.add(b,tp);g.position.set(kx,0,kz);world.add(g);
   TM.keys.push({id,g,fl:0,cd:0,box:new T.Box3(new T.Vector3(kx-.35,.9,kz-.3),new T.Vector3(kx+.35,1.35,kz+.3))})});
- tmDraw();try{vcBuild()}catch(e){}makeDummy();for(const z of[-21,-15,-9,-3])targetAt(12,z,-Math.PI/2);sign('TARGET RANGE',14.9,4.2,-12,'#ff6b6b',-Math.PI/2);chest(10,-2);chest(10,1);eggCar(-13.6,-1.5,.16,0);SLOTA.length=0;SLOTA.push(SLOT);slotBuild(0,4.5,SLOT,Math.PI);shopBuild();casBuild();wardBuild();mirrorBuild();pstBuild();try{szStation()}catch(e){}try{muStation()}catch(e){}}
+ tmDraw();try{vcBuild()}catch(e){}makeDummy();for(const z of[-21,-15,-9,-3])targetAt(12,z,-Math.PI/2);sign('TARGET RANGE',14.9,4.2,-12,'#ff6b6b',-Math.PI/2);chest(10,-2);chest(10,1);eggCar(-13.6,-1.5,.16,0);SLOTA.length=0;SLOTA.push(SLOT);slotBuild(0,4.5,SLOT,Math.PI);shopBuild();casBuild();wardBuild();mirrorBuild();pstBuild();try{szStation()}catch(e){}}
 /* ---- lobby poster board: flip-through guide for playing with friends on claude.ai */
 const PSTP=[
  {k:'cover',t:'Play with friends',b:'Play together in a private room.\nFlip through for every step.\n\n1  Sign in on claude.ai\n2  Share the game with your friend\n3  Friend signs in with that email\n4  Walk to the terminal\n5  Both type the SAME code\n6  Pick a mode and play'},
@@ -1761,23 +1761,8 @@ function muTick(){try{muIntensity();muPump()}catch(e){}}
 function muSet(v,on){if(v!=null)MU.vol=Math.max(0,Math.min(1,Math.round(v*20)/20));if(on!=null)MU.on=on?1:0;muSave();try{muPump()}catch(e){}muDraw();muWidget();msg='Music '+(MU.on?Math.round(MU.vol*100)+'%':'off')}
 let MUW=null;
 function muWidget(){try{stgSync()}catch(e){}}
-/* ---- lobby music panel (works in VR too) ---- */
-function muStation(){const g=new T.Group(),X=7.5,Z=-16,S={g,pads:[],cv:[],tx:[]};MU.st=S;world.add(g);
- const ed=new T.Mesh(new T.BoxGeometry(5.6,.04,2.6),new T.MeshBasicMaterial({color:0x7cfc9a}));ed.position.set(X,.02,Z);g.add(ed);
- const pl=new T.Mesh(new T.BoxGeometry(5.3,.06,2.3),new T.MeshStandardMaterial({color:0x121a26,roughness:.5,metalness:.4}));pl.position.set(X,.04,Z);g.add(pl);
- const bc=document.createElement('canvas');bc.width=1024;bc.height=300;S.bcx=bc.getContext('2d');S.btx=new T.CanvasTexture(bc);S.btx.encoding=T.sRGBEncoding;S.btx.anisotropy=AN;
- const bd=new T.Mesh(new T.PlaneGeometry(5.2,1.52),new T.MeshBasicMaterial({map:S.btx}));bd.position.set(X,2.9,Z-1.0);g.add(bd);
- for(const dx of[-2.7,2.7]){const p=new T.Mesh(new T.CylinderGeometry(.05,.05,3.1,8),new T.MeshStandardMaterial({color:0x2a3340,metalness:.6,roughness:.4}));p.position.set(X+dx,1.55,Z-1.02);g.add(p)}
- const L=[['VOL -','#6ad0ff',()=>muSet(MU.vol-.1,1)],['ON / OFF','#7cfc9a',()=>muSet(null,!MU.on)],['VOL +','#ffd23a',()=>muSet(MU.vol+.1,1)]];
- L.forEach((a,i)=>{const px=X+(i-1)*1.7,pz=Z+.2,pd=new T.Mesh(new T.CylinderGeometry(.6,.64,.12,28),new T.MeshStandardMaterial({color:a[1],emissive:a[1],emissiveIntensity:.35,roughness:.4}));pd.position.set(px,.13,pz);g.add(pd);
-  const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d');c.fillStyle='#0f151d';c.beginPath();c.arc(128,128,122,0,6.283);c.fill();c.lineWidth=10;c.strokeStyle=a[1];c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';szFit(c,a[0],190,46);c.fillText(a[0],128,128);const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=AN;
-  const lb=new T.Mesh(new T.PlaneGeometry(1.1,1.1),new T.MeshBasicMaterial({map:tx,transparent:true}));lb.rotation.x=-Math.PI/2;lb.position.set(px,.2,pz);g.add(lb);
-  items.push({pos:new T.Vector3(px,.55,pz),type:'hz',r:.9,cd:0,pr:()=>'F: music '+a[0].toLowerCase()+' ('+(MU.on?Math.round(MU.vol*100)+'%':'off')+')',fn:()=>{a[2]();try{snd('click',.5)}catch(e){}}})});
- muDraw()}
-function muDraw(){const S=MU.st;if(!S)return;const c=S.bcx,W=1024,H=300;c.clearRect(0,0,W,H);c.fillStyle='#0b1018';c.fillRect(0,0,W,H);c.lineWidth=12;c.strokeStyle='#7cfc9a';c.strokeRect(10,10,W-20,H-20);c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font='bold 62px system-ui, sans-serif';c.fillText('MUSIC',50,96);
- c.fillStyle='#9aa5b1';c.font='bold 28px system-ui, sans-serif';c.fillText('NOW PLAYING: '+(MU.on?muPlan(HM?'h':mode,SZ.cur).name:'off'),52,144);
- c.fillStyle='#1c2635';c.fillRect(52,176,700,40);c.fillStyle=MU.on?'#7cfc9a':'#55606e';c.fillRect(52,176,700*MU.vol,40);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(52,176,700,40);c.fillStyle='#fff';c.font='bold 44px system-ui, sans-serif';c.fillText(MU.on?Math.round(MU.vol*100)+'%':'OFF',790,214);
- c.fillStyle='#7a8794';c.font='bold 26px system-ui, sans-serif';c.fillText('Stand on a pad and press F  -  keys: [ ] volume, \\ on/off',52,262);S.btx.needsUpdate=true}
+/* v179: the physical music board and its pads were removed from the lobby; volume lives in Settings (and the [ ] \ keys). muDraw stays as a no-op for the callers. */
+function muDraw(){}
 
 /* ============ v174 SANDBOX: a walled arena (200 x 200 m) with zones, a damage meter, moving targets and switches ============ */
 const SBE=100,SBZ=-70,SBPZ=[-70,-132],SBPT=[52,-140],
