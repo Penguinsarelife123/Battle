@@ -1274,7 +1274,8 @@ function shopSign(s){const it=COSI[s.id],c=s.b.cx;if(!c)return;const own=COS.own
  else if(!it.cost){c.fillStyle='#7cfc9a';c.font='bold 34px system-ui';c.fillText('FREE GIFT!',128,90)}
  else{const can=COS.coins>=it.cost;c.fillStyle='#ffc21a';c.beginPath();c.arc(84,88,15,0,6.3);c.fill();c.fillStyle='#8a5a00';c.font='bold 18px system-ui';c.fillText('$',84,89);c.fillStyle=can?'#7cfc9a':'#ff7a7a';c.font='bold 32px system-ui';c.textAlign='left';c.fillText(String(it.cost),110,89)}
  s.b.tx.needsUpdate=true}
-function shopBoardDraw(){const B=SHOP.board;if(!B||!B.cx)return;const c=B.cx;c.fillStyle='#10151c';c.fillRect(0,0,512,128);c.strokeStyle='#ffd54f';c.lineWidth=8;c.strokeRect(6,6,500,116);c.fillStyle='#ffc21a';c.beginPath();c.arc(70,64,34,0,6.3);c.fill();c.fillStyle='#8a5a00';c.font='bold 44px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('$',70,66);c.fillStyle='#fff';c.font='bold 48px system-ui';c.textAlign='left';c.fillText('YOUR COINS: '+COS.coins,126,66,370);B.tx.needsUpdate=true}
+function shopBoardDraw(){for(const B of(SHOP.boards||[SHOP.board]))shopBoardOne(B)}
+function shopBoardOne(B){if(!B||!B.cx)return;const c=B.cx;c.fillStyle='#10151c';c.fillRect(0,0,512,128);c.strokeStyle='#ffd54f';c.lineWidth=8;c.strokeRect(6,6,500,116);c.fillStyle='#ffc21a';c.beginPath();c.arc(70,64,34,0,6.3);c.fill();c.fillStyle='#8a5a00';c.font='bold 44px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('$',70,66);c.fillStyle='#fff';c.font='bold 48px system-ui';c.textAlign='left';c.fillText('YOUR COINS: '+COS.coins,126,66,370);B.tx.needsUpdate=true}
 function shopPrompt(id){const it=COSI[id];if(!it)return '';if(xmLocked(id))return it.n+' - only sold during the Christmas season';return !COS.own[id]?(it.cost?'F: buy '+it.n+' ('+it.cost+' coins)':'F: claim your FREE '+it.n):cosEq(id)?'F: take off '+it.n:'F: wear '+it.n}
 function shopAct(id){const it=COSI[id];if(!it)return;
  if(!COS.own[id]){if(xmLocked(id)){msg=it.n+' is only sold during the Christmas season';hs(()=>aTone(200,140,.18,'square',.1));return}if(COS.coins<it.cost){msg='Not enough coins - you need '+(it.cost-COS.coins)+' more';hs(()=>aTone(200,140,.18,'square',.1));return}COS.coins-=it.cost;COS.own[id]=1;cosEquip(id);msg=(it.cost?'Bought ':'Claimed free ')+it.n+'! (wearing it now)';hs(()=>{aTone(660,660,.07,'square',.08);aTone(880,880,.07,'square',.08,.07);aTone(1175,1175,.14,'square',.08,.14)})}
@@ -1333,7 +1334,8 @@ function shopBuild(){SHOP.items=[];SHOP.spin=[];SHOP.mir=null;SHOP.sd=0;SHOP.xb=
  /* checkout counter + coin board by the door */
  {const wd=new T.MeshStandardMaterial({color:0x6a4a2b,roughness:.6}),gd=new T.MeshStandardMaterial({color:0xe8b52a,roughness:.3,metalness:.8}),B=(w,h,d,x,y,z,m)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);world.add(q)};
   B(1.0,1.0,3.6,16.5,.5,-18,wd);B(1.1,.06,3.7,16.5,1.03,-18,gd);bx(16.5,-18,1.1,1.1,3.7);B(.35,.22,.4,16.4,1.17,-17.2,new T.MeshStandardMaterial({color:0x2b3038,roughness:.5}));
-  SHOP.board=shopBoard(4.4,1.1,512,128,15.64,3.4,-18);SHOP.board.m.rotation.y=Math.PI/2}
+  SHOP.board=shopBoard(4.4,1.1,512,128,15.64,3.4,-18);SHOP.board.m.rotation.y=Math.PI/2;SHOP.boards=[SHOP.board];
+  {const b2=shopBoard(4.4,1.1,512,128,SHR.X1-.35,3.4,-12);b2.m.rotation.y=-Math.PI/2;SHOP.boards.push(b2);const b3=shopBoard(5.2,1.3,512,128,0,3.2,-26.85);SHOP.boards.push(b3)}}
  /* the pedestals */
  const PED=[];
  const place=(id,x,z,fx,fz,make)=>{PED.push([x,z]);bx(x,z,1.04,.9,1.04);const b=shopBoard(1.1,.55,256,128,x+fx*.6,.5,z+fz*.6);b.m.rotation.order='YXZ';b.m.rotation.set(-.18,Math.atan2(fx,fz),0);
