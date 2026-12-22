@@ -1303,7 +1303,7 @@ function shopMerge(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().
  let vm=null;for(const k in G){const b=G[k],ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(b.P,3));ge.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));ge.setAttribute('uv',new T.Float32BufferAttribute(b.U,2));ge.setAttribute('color',new T.Float32BufferAttribute(b.C,3));ge.setIndex(b.n>65535?new T.Uint32BufferAttribute(b.I,1):new T.Uint16BufferAttribute(b.I,1));ge.computeBoundingSphere();
   let mat=b.mat;if(!mat)mat=vm||(vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.05,side:T.DoubleSide}));out.add(new T.Mesh(ge,mat))}
  return out}
-function shopMirrorBuild(){if(SHOP.mir&&SHOP.mir.parent)SHOP.mir.parent.remove(SHOP.mir);const g=new T.Group(),a=dress(avatar(SK[0],HR[0],false,pcol()),COS.eq),lb=label(pname,pcol()|0x606060),pd=new T.Mesh(new T.CylinderGeometry(1,1.1,.3,28),new T.MeshStandardMaterial({color:0x2a2f3a,roughness:.5,metalness:.4}));a.position.y=1.55;a.scale.setScalar(1.15);pd.position.y=.15;lb.position.y=2.9;lb.scale.multiplyScalar(2);g.add(a,lb,pd);g.position.set(SHR.mx,0,SHR.mz);world.add(g);SHOP.mir=g;SHOP.mirA=a}
+function shopMirrorBuild(){if(SHOP.mir&&SHOP.mir.parent)SHOP.mir.parent.remove(SHOP.mir);const g=new T.Group(),a=dress(avatar(SK[0],HR[0],false,pcol()),COS.eq),lb=label(pname,pcol()|0x606060),pd=new T.Mesh(new T.CylinderGeometry(1,1.1,.3,28),new T.MeshStandardMaterial({color:0x2a2f3a,roughness:.5,metalness:.4}));a.position.y=1.55;a.scale.setScalar(1.15);pd.position.y=.15;lb.position.y=2.9;lb.scale.multiplyScalar(2);g.add(a,lb,pd);g.position.set(SHR.mx,0,SHR.mz);world.add(g);SHOP.mir=g;SHOP.mirA=a;SHOP.mirL=lb;SHOP.try=null}
 function shopRefresh(coinsOnly){shopBoardDraw();try{xmBoard()}catch(e){}if(typeof CAS!='undefined')for(const t of CAS.tbl)t.dirty=1;
  /* the price signs only need repainting while you are in or near the store (the casino spends coins all the time) */
  if(coinsOnly&&rig.position.x<10)SHOP.sd=1;else{SHOP.sd=0;for(const s of SHOP.items)shopSign(s)}
@@ -1329,7 +1329,7 @@ function shopBuild(){SHOP.items=[];SHOP.spin=[];SHOP.mir=null;SHOP.sd=0;SHOP.xb=
  casNeon('HATS',CX,7.4,-26.9,0,'#ff9a3c',3.6,.9);casNeon('FACE & ACCESSORIES',CX,7.4,4.9,Math.PI,'#7cfc9a',6.6,.9);casNeon('KNIVES',46.5,6.6,-19.5,-Math.PI/2,'#ff5a5a',3.6,.9);
  const hang=(txt,x,y,z,col)=>{casNeon(txt,x,y,z,0,col,3.6,.9);casNeon(txt,x,y,z-.03,Math.PI,col,3.6,.9);const cb=new T.MeshStandardMaterial({color:0x333333,roughness:.6});for(const dx of[-1.6,1.6]){const c=new T.Mesh(new T.CylinderGeometry(.012,.012,WH-y,6),cb);c.position.set(x+dx,(WH+y)/2,z);world.add(c)}};
  hang('TOPS',CX,6.4,-20.4,'#6ad0ff');hang('ONESIES',CX,6.4,-5.4,'#ff7ac8');
- casNeon('YOUR LOOK',SHR.mx+1.8,5.6,SHR.mz,-Math.PI/2,'#ffd54f',3.4,.85);
+ casNeon('YOUR LOOK',SHR.mx+1.8,5.6,SHR.mz,-Math.PI/2,'#ffd54f',3.4,.85);casNeon('STAND BY AN ITEM TO TRY IT ON',SHR.mx+1.8,4.85,SHR.mz,-Math.PI/2,'#9fd8ff',5.6,.5);
  /* checkout counter + coin board by the door */
  {const wd=new T.MeshStandardMaterial({color:0x6a4a2b,roughness:.6}),gd=new T.MeshStandardMaterial({color:0xe8b52a,roughness:.3,metalness:.8}),B=(w,h,d,x,y,z,m)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);world.add(q)};
   B(1.0,1.0,3.6,16.5,.5,-18,wd);B(1.1,.06,3.7,16.5,1.03,-18,gd);bx(16.5,-18,1.1,1.1,3.7);B(.35,.22,.4,16.4,1.17,-17.2,new T.MeshStandardMaterial({color:0x2b3038,roughness:.5}));
@@ -1350,7 +1350,13 @@ function shopBuild(){SHOP.items=[];SHOP.spin=[];SHOP.mir=null;SHOP.sd=0;SHOP.xb=
  {const bd=shopBoard(11,.8,1024,66,46.55,5.6,-2.2);bd.m.rotation.y=-Math.PI/2;SHOP.xb=bd;xmBoard()}
  shopMirrorBuild();shopRefresh()}
 function xmBoard(){const B=SHOP.xb;if(!B||!B.cx)return;const c=B.cx,on=xmOpen();c.fillStyle=on?'#0e3b1c':'#2a1416';c.fillRect(0,0,1024,66);c.strokeStyle=on?'#ffd54f':'#8a5a5a';c.lineWidth=6;c.strokeRect(4,4,1016,58);c.textAlign='center';c.textBaseline='middle';c.font='bold 38px system-ui';c.fillStyle=on?'#ff6b6b':'#c98a8a';c.fillText(on?'CHRISTMAS SHOP  -  OPEN NOW':'CHRISTMAS SHOP  -  CHRISTMAS SEASON ONLY',512,34,980);B.tx.needsUpdate=true}
-function shopTick(dt){if(!SHOP.items.length||!SHOP.mir)return;if(rig.position.x<12)return;if(SHOP.sd){SHOP.sd=0;for(const s of SHOP.items)shopSign(s)}for(const w of SHOP.spin)w.rotation.y+=dt*.9;const dx=rig.position.x-SHOP.mir.position.x,dz=rig.position.z-SHOP.mir.position.z,tg=Math.atan2(dx,dz);let df=tg-SHOP.mir.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));SHOP.mir.rotation.y+=df*Math.min(1,dt*3)}
+/* try-on: stand at a display and the YOUR LOOK mannequin wears that item on top of your outfit (knives are not shown) */
+function shopTryId(){const p=rig.position;let best=null,bd=4.84;for(const it of items){if(it.type!='shop')continue;const d=(it.pos.x-p.x)*(it.pos.x-p.x)+(it.pos.z-p.z)*(it.pos.z-p.z);if(d<bd){bd=d;best=it.id}}const c=best&&COSI[best];return c&&c.slot!='knife'?best:null}
+function shopTry(id){SHOP.try=id;const a=SHOP.mirA,g=SHOP.mir;if(!a||!g)return;const eq=Object.assign({},COS.eq);let nm=pname,col=pcol()|0x606060;
+ if(id){const c=COSI[id],sl=c.slot=='onesie'?'body':c.slot;if(COS.eq[sl]!=id){eq[sl]=id;nm='Try: '+c.n;col=0xffd54f}}
+ try{dress(a,eq)}catch(e){try{dress(a,COS.eq)}catch(e2){}}
+ const old=SHOP.mirL,nl=label(nm,col);if(old){nl.position.copy(old.position);nl.scale.copy(old.scale);g.remove(old);try{old.material.map.dispose();old.material.dispose()}catch(e){}}g.add(nl);SHOP.mirL=nl}
+function shopTick(dt){if(!SHOP.items.length||!SHOP.mir)return;if(rig.position.x<12){if(SHOP.try)shopTry(null);return}{const tid=shopTryId();if(tid!==SHOP.try)shopTry(tid)}if(SHOP.sd){SHOP.sd=0;for(const s of SHOP.items)shopSign(s)}for(const w of SHOP.spin)w.rotation.y+=dt*.9;const dx=rig.position.x-SHOP.mir.position.x,dz=rig.position.z-SHOP.mir.position.z,tg=Math.atan2(dx,dz);let df=tg-SHOP.mir.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));SHOP.mir.rotation.y+=df*Math.min(1,dt*3)}
 /* ================= CASINO: betting helpers ================= */
 const BETS=[0,5,10,25,50,100,250,500,1000],betTxt=b=>b?String(b):'FREE',BETMAX=1000000;
 /* typed bets: near a table or slot machine, press the number keys to type any bet (Backspace deletes, the arrows go back to the presets) */
