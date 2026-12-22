@@ -1687,7 +1687,7 @@ function buildLobby(){TM.page='main';TM.row=14;TM.dd=false;TM.edit=false;TM.keys
  [['▲','up'],['▼','down'],['◀','left'],['▶','right'],['ENTER','enter']].forEach(([lab,id],i)=>{const kx=TM.x-1.6+i*.8,kz=TZ+.45,k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');x.fillStyle='#262b33';x.fillRect(0,0,128,128);x.strokeStyle='#59616e';x.lineWidth=6;x.strokeRect(3,3,122,122);x.fillStyle='#e9eef5';x.textAlign='center';x.textBaseline='middle';x.font=(id=='enter'?'bold 30px':'bold 62px')+' system-ui';x.fillText(lab,64,66);
   const kt=new T.CanvasTexture(k);kt.encoding=T.sRGBEncoding;const g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.7,.1,.6),new T.MeshStandardMaterial({color:0x2b3038,roughness:.5})),tp=new T.Mesh(new T.PlaneGeometry(.62,.52),new T.MeshBasicMaterial({map:kt}));b.position.y=.95;tp.rotation.x=-Math.PI/2;tp.position.y=1.002;g.add(b,tp);g.position.set(kx,0,kz);world.add(g);
   TM.keys.push({id,g,fl:0,cd:0,box:new T.Box3(new T.Vector3(kx-.35,.9,kz-.3),new T.Vector3(kx+.35,1.35,kz+.3))})});
- tmDraw();try{vcBuild()}catch(e){}makeDummy();for(const x of[-7.5,-2.5,2.5,7.5])targetAt(x,-24.6,0);sign('TARGET RANGE',0,4.2,-26.8,'#ff6b6b',0);chest(10,-2);chest(10,1);eggCar(-13.6,-1.5,.16,0);SLOTA.length=0;SLOTA.push(SLOT);slotBuild(0,4.5,SLOT,Math.PI);shopBuild();casBuild();wardBuild();mirrorBuild();pstBuild();try{szStation()}catch(e){}}
+ tmDraw();try{vcBuild()}catch(e){}makeDummy();try{patchBoard()}catch(e){}chest(10,-2);chest(10,1);eggCar(-13.6,-1.5,.16,0);SLOTA.length=0;SLOTA.push(SLOT);slotBuild(0,4.5,SLOT,Math.PI);shopBuild();casBuild();wardBuild();mirrorBuild();pstBuild();try{szStation()}catch(e){}}
 /* ---- lobby poster board: flip-through guide for playing with friends on claude.ai */
 const PSTP=[
  {k:'cover',t:'Play with friends',b:'Play together in a private room.\nFlip through for every step.\n\n1  Sign in on claude.ai\n2  Share the game with your friend\n3  Friend signs in with that email\n4  Walk to the terminal\n5  Both type the SAME code\n6  Pick a mode and play'},
@@ -2246,6 +2246,11 @@ function ewDraw(){const c=ew.ctx;if(!c)return;c.clearRect(0,0,400,400);const R=1
   c.fillStyle='#fff';c.font='bold 28px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(EMN[i],200+Math.cos(ca)*112,200+Math.sin(ca)*112)}
  c.beginPath();c.arc(200,200,r-6,0,6.283);c.fillStyle='rgba(18,24,34,.8)';c.fill();c.fillStyle='#e9eef5';c.font='bold 17px system-ui';c.fillText(ew.sel>=0?EMN[ew.sel]:'Cancel',200,200);
  c.beginPath();c.arc(200+ew.x,200+ew.y,8,0,6.283);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle='#e0997a';c.stroke()}
+const PATCH={ver:'v193',date:'Dec 21',
+ cols:[
+  {t:'MAJOR UPDATE',s:'v192',c:'#ffd54f',b:['Country map: 1 in 4 BR games','Drive cars: F to get in / out','Lean out window: Q / E and shoot','Shoot cars until they explode','Bot drivers chase and run you over','Same BR rules, teams and storm']},
+  {t:'ALSO NEW',s:'v186 - v188',c:'#8ad4ff',b:['BR teams: last team standing','Team kills + teammates-alive HUD','No teams in Gun Game','Public chat: press T','Say a bot\u2019s name to talk to it','A secret code opens a mod menu']},
+  {t:'SMALL FIXES',s:'v189 - v193',c:'#ff9ecb',b:['Bots curse back harder','Bots are nice back when you are','Cars no longer wreck each other','Roads, hills, farms no longer overlap','Money shows below + in the shop','Target range became this board']}]};
 const CARS=[],CAR={c:null,pk:0,side:-1,hit:0,shake:0,t:0},mmRd=[],CSM=[],ENG={o:null,g:null,f:null},CTR={nodes:[],adj:[],segs:[],spawn:[-189.5,.2],wind:null};let STORM0=520,MINI=false,GG=false,CTRY=false,CTCH=false,SK=[0xd9a47c,0xb67b57,0x8a5a3c,0xf0c8a0,0x5b3a29,0xe8b896],HR=[0x222222,0x6b3b1a,0x111111,0xc9a24a,0x8a2b1c,0xdddddd],SC=[0xd32f2f,0x1976d2,0x388e3c,0xfbc02d,0x7b1fa2,0xf57c00,0x00acc1,0xe91e63,0x5d4037,0x455a64,0xafb42b,0x6d4c41],NM=['Rex','Mia','Kai','Zoe','Jax','Luna','Finn','Ivy','Axel','Nova','Remy','Sage','Dax','Lexi','Orin','Pia','Bo','Cass','Dune','Echo','Fox','Gia','Hux','Isa','Jett','Kit','Lux','Max','Neo','Opal','Pax','Quin'];
 function label(t,c){const k=document.createElement('canvas');k.width=256;k.height=64;const x=k.getContext('2d');let px=40;x.font='bold '+px+'px system-ui';while(x.measureText(t).width>220&&px>14){px-=2;x.font='bold '+px+'px system-ui'}const pw=Math.min(236,Math.max(60,x.measureText(t).width+26));x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(128-pw/2,6,pw,52);x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillText(t,128,33);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k),transparent:true}));sp.scale.set(.9,.22,1);sp.position.y=.85;return sp}
 function avatar(skin,hair,zom,cl){const g=new T.Group(),sk=new T.MeshStandardMaterial({color:skin,roughness:.62,bumpMap:NT,bumpScale:.4}),dk=new T.MeshStandardMaterial({color:hair,roughness:.95}),bl=new T.MeshStandardMaterial({color:zom?0xff2222:0x0a0a0a,emissive:zom?0xff0000:0,roughness:.15}),wh=new T.MeshStandardMaterial({color:0xf2f2f2,roughness:.3}),sh=new T.MeshStandardMaterial({color:cl||0x444444,roughness:.9,bumpMap:NT,bumpScale:.6}),ar=[],fr=[];
@@ -4170,5 +4175,29 @@ function ctAlt(){
  const pk=[[-188,2.4,-Math.PI/2],[-60,3.6,-Math.PI/2],[45,-3.6,Math.PI/2],[112,3.6,-Math.PI/2],[-146,-62,0],[148,-60,0],[-146,60,Math.PI],[148,62,Math.PI],[0,-60,0],[0,62,Math.PI]];
  pk.forEach((q,i)=>{const c=carMake(q[0],q[1],q[2],CCOL[(i+3)%CCOL.length]);c.vm=1});
  msg='COUNTRY MAP: cars on the roads! F to get in or out, WASD to drive, hold Q or E to lean out the window and shoot.';lastMsg=''}
+
+/* ================= v193: PATCH NOTES blackboard on the lobby back wall (replaces the target range). Edit PATCH when you ship an update. ================= */
+function patchBoard(){
+ const W=2400,H=617,k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d');
+ c.fillStyle='#121715';c.fillRect(0,0,W,H);
+ for(let i=0;i<70;i++){c.fillStyle='rgba(255,255,255,'+(.012+Math.random()*.02)+')';c.fillRect(Math.random()*W,Math.random()*H,120+Math.random()*420,10+Math.random()*50)}
+ const CH='"Chalkboard SE","Chalkduster","Comic Sans MS","Segoe Print","Bradley Hand",cursive';
+ c.textBaseline='middle';
+ const fitTxt=(t,x,y,mw,px,wt)=>{let f=px;c.font=wt+' '+f+'px '+CH;while(c.measureText(t).width>mw&&f>16){f-=2;c.font=wt+' '+f+'px '+CH}c.fillText(t,x,y)};
+ c.textAlign='center';c.fillStyle='#f4f1e6';fitTxt('PATCH NOTES',W/2,58,900,100,'900');
+ c.fillStyle='#b9c2bd';c.textAlign='right';fitTxt('latest '+PATCH.ver+'  \u00b7  '+PATCH.date,W-50,40,520,34,'700');
+ c.strokeStyle='rgba(244,241,230,.55)';c.lineWidth=5;c.beginPath();c.moveTo(60,114);c.lineTo(W-60,114);c.stroke();
+ const cw=W/3;
+ PATCH.cols.forEach((col,i)=>{const x0=i*cw+46,mw=cw-92;
+  c.textAlign='left';c.fillStyle=col.c;fitTxt(col.t,x0,166,mw-150,70,'900');c.textAlign='right';c.fillStyle='#d8d4c4';fitTxt(col.s,x0+mw,170,220,32,'700');
+  c.strokeStyle=col.c;c.lineWidth=4;c.beginPath();c.moveTo(x0,202);c.lineTo(x0+mw,202);c.stroke();
+  col.b.forEach((t,j)=>{const y=250+j*54;c.fillStyle=col.c;c.beginPath();c.arc(x0+14,y,8,0,6.3);c.fill();c.fillStyle='#f4f1e6';c.textAlign='left';fitTxt(t,x0+44,y,mw-48,44,'700')})
+  if(i){c.strokeStyle='rgba(244,241,230,.28)';c.lineWidth=3;c.setLineDash([14,12]);c.beginPath();c.moveTo(i*cw,136);c.lineTo(i*cw,H-52);c.stroke();c.setLineDash([])}});
+ c.fillStyle='#b9c2bd';c.textAlign='center';fitTxt('Press T to chat  \u00b7  F = enter / exit cars  \u00b7  more updates soon',W/2,H-24,1500,32,'700');
+ const tx=new T.CanvasTexture(k);tx.encoding=T.sRGBEncoding;tx.anisotropy=AN;
+ const BW=21,BH=5.4,cx=0,cy=7.15,z=-26.93,m=new T.Mesh(new T.PlaneGeometry(BW,BH),new T.MeshBasicMaterial({map:tx}));m.position.set(cx,cy,z);world.add(m);
+ const fm=new T.MeshStandardMaterial({color:0x6b4a2b,roughness:.8}),fr=(w,h,x,y)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,.16),fm);q.position.set(x,y,z+.04);world.add(q)};
+ fr(BW+.5,.25,cx,cy+BH/2+.1);fr(BW+.5,.25,cx,cy-BH/2-.1);fr(.25,BH+.5,cx-BW/2-.1,cy);fr(.25,BH+.5,cx+BW/2+.1,cy);
+ const ch=new T.MeshStandardMaterial({color:0xf2efe6,roughness:.9});for(let i=0;i<3;i++){const q=new T.Mesh(new T.CylinderGeometry(.05,.05,.5,8),ch);q.rotation.z=Math.PI/2;q.position.set(-1.2+i*.9,cy-BH/2-.2+.2,z+.14);world.add(q)}}
 </script></body></html>
 
