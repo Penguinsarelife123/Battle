@@ -3799,7 +3799,7 @@ addEventListener('keydown',e=>{if(STO){if(e.code=='Escape'&&!e.repeat)stgClose()
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('beforeunload',e=>{if(!paused&&!vr&&mode!='lobby'){e.preventDefault();e.returnValue=''}});addEventListener('wheel',()=>{if(!paused&&!vr&&!dead&&!STO)cycleGun()});addEventListener('mousedown',e=>{if(paused||vr||STO||e.target.closest('#menu,#mb,#mp,#stg,#stgB'))return;if(ew.open)return;if(emo.on)emoEnd();if(!document.pointerLockElement&&R.domElement.requestPointerLock)try{R.domElement.requestPointerLock()}catch(x){}if(dead){if(!GG)specNext(e.button==2?-1:1);return}if(e.button==2){rmb=true;return}if(e.button==0&&hgOn()){throwG();return}if(e.button==0&&hhOn()){if(!hu)startUse(sel);return}if(mode=='lobby'&&!tmClick()&&!casClick())interact();firing=true;fireQ=.15});addEventListener('mouseup',e=>{if(e.button==2){if(!fAim)rmb=false}else if(e.button==0)firing=false;drag=false});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 /* ================= v187 MOD MENU: unlocked with a secret code in the lobby terminal; ` or Insert opens it ================= */
-const MOD={on:false,open:false,fly:false,god:false,ammo:false,spd:1,stam:0,aim:false,sel:0,cat:0,item:0,_f:false,ui:null,st:''};
+const MOD={on:false,open:false,fly:false,god:false,ammo:false,norl:false,spd:1,stam:0,aim:false,sel:0,cat:0,item:0,_f:false,ui:null,st:''};
 const MSPD=[.5,1,1.5,2,3,5,8,12],MMAX=[70,100,200,500,1000,5000],MPCT=[1,10,25,50,75,100],
  MCAT=['Enemy bot','Ally bot','Zombie','Boss','Gun','Healing item','Grenades','Loot chest','Target dummy','Car'],
  MZ=[['Walker','n'],['Runner','r'],['Brute','b'],['Swarmer','w'],['Armored','a']],MBS=[['Juggernaut','m'],['Warlord','x']];
@@ -3822,8 +3822,9 @@ function modSpawn(){
  else if(c==8){targetAt(x,z,y);modNote('placed a target dummy')}
  else if(c==9){if(mode=='lobby'){modNote('start a game first to spawn a car');return}const cr=carMake(x,z,y,CCOL[Math.random()*CCOL.length|0]);cr.vm=1;modNote('spawned a car - walk to it and press F')}}
 function modAmmoOff(){for(const w of inv)if(w&&w.mi){delete w.inf;delete w.mi}}
-function modAmmo(){for(const w of inv){if(!w||w.k!='gun'||w.gb||w.pg||!(w.m>0))continue;if(!w.inf){w.inf=1;w.mi=1}w.a=w.m}}
-function modReset(){MOD.fly=MOD.god=MOD.aim=false;if(MOD.ammo){MOD.ammo=false;modAmmoOff()}MOD.spd=1;MOD.stam=0;sbGr=1;MAXHP=70;health=Math.min(health,MAXHP);modNote('everything back to normal')}
+function modAmmo(){for(const w of inv){if(!w||w.k!='gun'||w.gb||w.pg||!(w.m>0))continue;if(!w.inf){w.inf=1;w.mi=1}}}
+function modNoRl(){for(const w of inv){if(!w||w.k!='gun'||w.gb||w.pg||!(w.m>0))continue;w.a=w.m;if(w.rt>0)w.rt=0}}
+function modReset(){MOD.fly=MOD.god=MOD.aim=MOD.norl=false;if(MOD.ammo){MOD.ammo=false;modAmmoOff()}MOD.spd=1;MOD.stam=0;sbGr=1;MAXHP=70;health=Math.min(health,MAXHP);modNote('everything back to normal')}
 const MR=[
  {l:'FLY',v:()=>MOD.fly?'ON':'OFF',a:d=>{MOD.fly=!MOD.fly;if(!MOD.fly)sbGr=1}},
  {l:'INFINITE HEALTH',v:()=>MOD.god?'ON':'OFF',a:d=>{MOD.god=!MOD.god}},
@@ -3831,7 +3832,8 @@ const MR=[
  {l:'SET HEALTH',v:()=>Math.round(Math.max(0,health))+' / '+MAXHP,a:d=>{const cur=health/MAXHP*100;let i=MPCT.findIndex(p=>p>=cur-.5);if(i<0)i=MPCT.length-1;i=Math.max(0,Math.min(MPCT.length-1,i+(d>0?1:-1)));health=Math.max(1,Math.round(MAXHP*MPCT[i]/100))}},
  {l:'SPEED',v:()=>'x'+MOD.spd,a:d=>{const i=Math.max(0,MSPD.indexOf(MOD.spd));MOD.spd=MSPD[Math.max(0,Math.min(MSPD.length-1,i+(d>0?1:-1)))]}},
  {l:'STAMINA',v:()=>['NORMAL','MORE','INFINITE, NO BAR'][MOD.stam],a:d=>{MOD.stam=(MOD.stam+(d>0?1:2))%3}},
- {l:'INFINITE AMMO',v:()=>MOD.ammo?'ON (no reload needed)':'OFF',a:d=>{MOD.ammo=!MOD.ammo;if(MOD.ammo)modAmmo();else modAmmoOff()}},
+ {l:'INFINITE AMMO',v:()=>MOD.ammo?'ON (never run out)':'OFF',a:d=>{MOD.ammo=!MOD.ammo;if(MOD.ammo)modAmmo();else modAmmoOff()}},
+ {l:'NO RELOAD',v:()=>MOD.norl?'ON (mag never empties)':'OFF',a:d=>{MOD.norl=!MOD.norl;if(MOD.norl)modNoRl()}},
  {l:'AIMBOT',v:()=>MOD.aim?'ON (when you shoot)':'OFF',a:d=>{MOD.aim=!MOD.aim}},
  {l:'SPAWN',v:()=>MCAT[MOD.cat],a:d=>{MOD.cat=(MOD.cat+(d>0?1:MCAT.length-1))%MCAT.length;MOD.item=0}},
  {l:'WHICH',v:()=>{const L=modList(MOD.cat);return L[MOD.item]||'-'},a:d=>{const L=modList(MOD.cat);if(L.length>1)MOD.item=(MOD.item+(d>0?1:L.length-1))%L.length}},
@@ -3839,7 +3841,7 @@ const MR=[
  {l:'RESET ALL MODS',v:()=>'ENTER',act:1,a:d=>modReset()},
  {l:'CLOSE',v:()=>'` or ESC',act:1,a:d=>modToggle(false)}];
 function modRender(){const u=MOD.ui;if(!u)return;u.l.innerHTML=MR.map((r,i)=>'<div class="r'+(i==MOD.sel?' s':'')+'" data-i="'+i+'"><span>'+r.l+'</span><span>'+esc(r.v())+'</span></div>').join('');u.s.textContent=MOD.st||'';
- const on=[MOD.fly?'FLY':'',MOD.god?'GOD':'',MOD.spd!=1?'x'+MOD.spd:'',MOD.stam?'STAM':'',MOD.aim?'AIM':'',MOD.ammo?'AMMO':''].filter(Boolean).join('  ');u.b.textContent=on?'MOD  '+on:'';u.b.style.display=MOD.on&&on&&!vr?'block':'none'}
+ const on=[MOD.fly?'FLY':'',MOD.god?'GOD':'',MOD.spd!=1?'x'+MOD.spd:'',MOD.stam?'STAM':'',MOD.aim?'AIM':'',MOD.ammo?'AMMO':'',MOD.norl?'NO RELOAD':''].filter(Boolean).join('  ');u.b.textContent=on?'MOD  '+on:'';u.b.style.display=MOD.on&&on&&!vr?'block':'none'}
 function modBuild(){if(MOD.ui)return;const css=document.createElement('style');css.textContent='#mod{position:fixed;left:14px;top:56px;z-index:20;width:350px;background:rgba(8,10,14,.92);border:2px solid #ff4d4d;border-radius:10px;padding:10px 12px;font:700 14px system-ui;color:#fff;display:none;user-select:none}#mod h3{margin:0 0 6px;font-size:16px;color:#ff6b6b;letter-spacing:1px}#mod .r{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:6px;cursor:pointer}#mod .r.s{background:#7a1f1f}#mod .h{margin-top:6px;font-size:11px;color:#9aa;font-weight:600}#mod .t{margin-top:4px;min-height:16px;font-size:12px;color:#ffd54f}#modB{position:fixed;left:14px;bottom:76px;z-index:9;font:800 12px system-ui;color:#ff6b6b;text-shadow:0 1px 2px #000;display:none;pointer-events:none}';document.head.appendChild(css);
  const d=document.createElement('div');d.id='mod';d.innerHTML='<h3>MOD MENU</h3><div id="modL"></div><div class="t" id="modT"></div><div class="h">Up/Down: pick   Left/Right: change   Enter: toggle or run   ` / Esc: close</div>';document.body.appendChild(d);
  const b=document.createElement('div');b.id='modB';document.body.appendChild(b);MOD.ui={d,l:$('modL'),s:$('modT'),b};
@@ -3849,7 +3851,7 @@ function modEnable(){MOD.on=true;modBuild();modRender()}
 function modTick(dt){if(!MOD.on||dead||vr)return;
  if(MOD.god)health=MAXHP;
  if(MOD.stam==2){stam=100;exh=false}
- if(MOD.ammo)modAmmo();
+ if(MOD.ammo)modAmmo();if(MOD.norl)modNoRl();
  if(MOD.fly){sbGr=0;const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),up=(keys.Space?1:0)-((keys.KeyC||keys.ControlLeft)?1:0),v=9*MOD.spd;vel.y=f*Math.sin(camera.rotation.x)*v+up*v*.8}else if(MOD._f)sbGr=1;MOD._f=MOD.fly;
  if(MOD.aim&&(firing||rmb)&&wpn&&!paused)modAim()}
 function modAim(){const eye=camera.getWorldPosition(new T.Vector3());let best=null,bd=170;
