@@ -322,7 +322,7 @@ function netTick(dt){const r=NET.room;if(!r)return;let ps;try{ps=r.peers()}catch
   if(q.gm){q.aim+=((q.aimT||0)-q.aim)*Math.min(1,dt*8);q.rec=Math.max(0,q.rec-dt*7);let rp=-1;if(q.rl){q.rlT=Math.min(q.rlT+dt,q.rlD||2);rp=Math.min(.999,q.rlT/(q.rlD||2))}else q.rlT=0;gunPose(g,q.gm,q.wn,q.aim,q.rec,rp)}else{const vyy=(q.sp.y-(q.py==null?q.sp.y:q.py))/Math.max(dt,.001);q.py=q.sp.y;q.vy=(q.vy||0)+(vyy-(q.vy||0))*Math.min(1,dt*10);q.jp=(q.jp||0)+((Math.abs(q.vy)>3?1:0)-(q.jp||0))*Math.min(1,dt*12);armsFree(g,q.t,Math.min(1,sp/3),q.jp,q.vy)}
   if(q.emT>=0){if(q.emT<EMD[q.emI]){{g.position.y+=emoteApply(g,q.emI,q.emT);const fw=g.userData.fw||0;g.position.x+=Math.sin(g.rotation.y)*fw;g.position.z+=Math.cos(g.rotation.y)*fw}q.emT+=dt}else{emoteReset(g);q.emT=-1}}}
  {const ldc=netLead().id;if(mode=='lobby'&&TM.cx&&(cnt!==NET.pc||r.connected()!==NET.cn||ldc!==NET.ld)){NET.pc=cnt;NET.cn=r.connected();NET.ld=ldc;tmDraw()}}}
-const G=[{n:'Pistol',d:.91,fr:.164,p:1,sp:.012,m:12,rl:1.2,rng:55},{n:'SMG',au:1,d:.425,fr:.047,p:1,sp:.05,m:55,rl:1.8,rng:45},{n:'Shotgun',d:.68,fr:.71,p:8,sp:.1,m:4,rl:2.2,rng:20},{n:'Rifle',au:1,d:.684,fr:.0882,p:1,sp:.02,m:30,rl:2,rng:80},{n:'Sniper',d:4.2,fr:1.4,p:1,sp:.002,m:5,rl:2.6,rng:120},{n:'Gamble Gun',gb:1,d:0,fr:1.2,p:1,sp:0,m:1,rl:0,rng:60},{n:'Raygun',au:1,d:.62,fr:.1,p:1,sp:.012,m:40,rl:1.8,rng:70,tc:0x69ff7a,lim:1},{n:'Rocket Launcher',rk:1,d:0,fr:1.1,p:1,sp:0,m:1,rl:2.4,rng:90},{n:'Portal Gun',pg:1,d:0,fr:.35,p:1,sp:0,m:9999,rl:0,rng:70},{n:'Water Gun',au:1,d:.2,fr:.045,p:1,sp:.03,m:200,rl:1.6,rng:22,tc:0x66ccff,lim:1},{n:'Nerf Gun',nd:1,d:.5,fr:.2,p:1,sp:.02,m:18,rl:1.4,rng:38,tc:0xffa000,lim:1},{n:'Baby Gun',by:1,au:1,gg:1,d:0,fr:.1,p:1,sp:0,m:24,rl:2.2,rng:34},{n:'Minigun',au:1,gg:1,lim:1,d:.38,fr:.035,p:1,sp:.06,m:120,rl:3,rng:50,tc:0xffe082},{n:'Revolver',gg:1,lim:1,d:3,fr:.38,p:1,sp:.004,m:6,rl:2,rng:70,tc:0xfff3c0},{n:'Crossbow',ca:1,gg:1,lim:1,d:7,fr:1,p:1,sp:.001,m:1,rl:1.2,rng:90,tc:0xb07a3a},{n:'Double Barrel',gg:1,lim:1,d:.9,fr:.25,p:12,sp:.1,m:2,rl:1.7,rng:18,tc:0xffd9a0},{n:'Flamethrower',au:1,gg:1,lim:1,d:.3,fr:.035,p:1,sp:.1,m:120,rl:2.4,rng:8,tc:0xff7a1a,fl:1},{n:'Laser Rifle',au:1,gg:1,lim:1,d:.62,fr:.09,p:1,sp:.008,m:30,rl:1.8,rng:80,tc:0xff3b3b},{n:'Freeze Ray',au:1,gg:1,lim:1,d:.42,fr:.08,p:1,sp:.02,m:45,rl:1.8,rng:50,tc:0xa0ecff},{n:'Paintball Gun',au:1,gg:1,lim:1,d:.3,fr:.06,p:1,sp:.04,m:60,rl:1.6,rng:40,tc:0xff4fd8,pb:1},{n:'Tommy Gun',au:1,gg:1,lim:1,d:.5,fr:.075,p:1,sp:.045,m:50,rl:2.1,rng:45,tc:0xffc04d},{n:'Burst Rifle',gg:1,lim:1,d:.55,fr:.3,p:3,sp:.012,m:12,rl:1.7,rng:75,tc:0xffee88},{n:'Railgun',gg:1,lim:1,d:9,fr:1.7,p:1,sp:.001,m:3,rl:2.6,rng:140,tc:0x7affff},{n:'Confetti Cannon',gg:1,lim:1,d:1,fr:.8,p:18,sp:.15,m:3,rl:2,rng:14,tc:0xff80c0},{n:'Plasma Pistol',gg:1,lim:1,d:1.6,fr:.2,p:1,sp:.006,m:14,rl:1.4,rng:75,tc:0x76ff03},{n:'Auto Shotgun',au:1,gg:1,lim:1,d:.5,fr:.28,p:7,sp:.085,m:14,rl:2.4,rng:26,tc:0xffcc80},{n:'Dart SMG',au:1,gg:1,lim:1,d:.3,fr:.06,p:1,sp:.03,m:60,rl:1.6,rng:55,tc:0xfff176,dsm:1},{n:'Marksman Rifle',gg:1,lim:1,d:2.6,fr:.34,p:1,sp:.002,m:10,rl:2,rng:120,tc:0xd7ccc8},{n:'Lightning Gun',au:1,gg:1,lg:1,lim:1,d:.32,fr:.05,p:1,sp:.05,m:100,rl:2.2,rng:16,tc:0x80d8ff},{n:'Flare Gun',gg:1,fg:1,lim:1,d:4.5,fr:1.1,p:1,sp:.003,m:1,rl:1.5,rng:60,tc:0xff6d00},{n:'Dual Pistols',au:1,gg:1,lim:1,d:.55,fr:.1,p:1,sp:.02,m:30,rl:1.8,rng:55,tc:0xfff59d},{n:'Harpoon Gun',gg:1,lim:1,d:8,fr:1.3,p:1,sp:.001,m:2,rl:2.2,rng:80,tc:0xb2ebf2,hpn:1},{n:'Bubble Gun',au:1,gg:1,lim:1,d:.22,fr:.07,p:1,sp:.04,m:80,rl:1.6,rng:30,tc:0xb3e5fc,bb:1},{n:'Assault Rifle',au:1,gg:1,lim:1,d:.5,fr:.09,p:1,sp:.025,m:30,rl:1.9,rng:80,tc:0xffe082},{n:'Slingshot',nx:'sling',gg:1,lim:1,d:.8,fr:.45,p:1,sp:.01,m:8,rl:1.2,rng:42,tc:0x9e9e9e,rc:.004},{n:'Nail Gun',nx:'nail',au:1,gg:1,lim:1,d:.34,fr:.055,p:1,sp:.025,m:60,rl:1.8,rng:38,tc:0xdadada,rc:.003},{n:'Throwing Knives',nx:'knives',gg:1,lim:1,d:1.4,fr:.6,p:1,sp:.01,m:6,rl:1.6,rng:32,tc:0xe0e0e0},{n:'Ricochet Rifle',nx:'rico',gg:1,lim:1,d:1.05,fr:.3,p:1,sp:.004,m:12,rl:1.8,rng:80,tc:0x7cffea,rc:.008},{n:'Sonic Blaster',nx:'sonic',gg:1,lim:1,d:2.4,fr:.8,p:1,sp:0,m:8,rl:1.8,rng:11,tc:0x80d8ff,kk:.09},{n:'Golden Knife',nx:'gknife',kn:1,gg:1,lim:1,d:7.5,fr:.38,p:1,sp:0,m:9999,rl:0,rng:2.7,tc:0xffd21a},{n:'Boomerang Launcher',nx:'boom',gg:1,lim:1,d:2.3,fr:.9,p:1,sp:0,m:3,rl:2,rng:45,tc:0xc98a3c},{n:'Buzzsaw Launcher',nx:'saw',gg:1,lim:1,d:1.5,fr:1.1,p:1,sp:0,m:4,rl:2.2,rng:50,tc:0xcfd8dc},{n:'Grenade Launcher',nx:'gren',gg:1,lim:1,d:6.5,fr:1,p:1,sp:0,m:4,rl:2.4,rng:40,tc:0x6b7a4a,kk:.09},{n:'Sticky Bomb Launcher',nx:'sticky',gg:1,lim:1,d:7,fr:.6,p:1,sp:0,m:5,rl:2.2,rng:45,tc:0xff4fa0,kk:.07},{n:'Acid Spitter',nx:'acid',gg:1,lim:1,d:1.3,fr:.55,p:1,sp:0,m:8,rl:1.8,rng:35,tc:0x7cff3a},{n:'Bee Gun',nx:'bee',gg:1,lim:1,d:1,fr:1.4,p:1,sp:0,m:6,rl:2.2,rng:40,tc:0xffd21f},{n:'Mine Layer',nx:'mine',gg:1,lim:1,d:6.5,fr:.8,p:1,sp:0,m:4,rl:2.2,rng:35,tc:0xff2a2a,kk:.07},{n:'Pirate Cannon',nx:'cannon',gg:1,lim:1,d:9,fr:2.2,p:1,sp:0,m:1,rl:3,rng:60,tc:0xffa040,kk:.12},{n:'Meteor Caller',nx:'meteor',gg:1,lim:1,d:10,fr:2.6,p:1,sp:0,m:2,rl:3.6,rng:95,tc:0xff6a1a,kk:.08}];
+const G=[{n:'Pistol',d:.91,fr:.164,p:1,sp:.012,m:12,rl:1.2,rng:55},{n:'SMG',au:1,d:.425,fr:.047,p:1,sp:.05,m:55,rl:1.8,rng:45},{n:'Shotgun',d:.68,fr:.71,p:8,sp:.1,m:4,rl:2.2,rng:20},{n:'Rifle',au:1,d:.684,fr:.0882,p:1,sp:.02,m:30,rl:2,rng:80},{n:'Sniper',d:4.2,fr:1.4,p:1,sp:.002,m:5,rl:2.6,rng:120},{n:'Gamble Gun',gb:1,d:0,fr:1.2,p:1,sp:0,m:1,rl:0,rng:60},{n:'Raygun',au:1,d:.62,fr:.1,p:1,sp:.012,m:40,rl:1.8,rng:70,tc:0x69ff7a,lim:1},{n:'Rocket Launcher',rk:1,d:0,fr:1.1,p:1,sp:0,m:1,rl:2.4,rng:90},{n:'Portal Gun',pg:1,d:0,fr:.35,p:1,sp:0,m:9999,rl:0,rng:70},{n:'Water Gun',au:1,d:.2,fr:.045,p:1,sp:.03,m:200,rl:1.6,rng:22,tc:0x66ccff,lim:1},{n:'Nerf Gun',nd:1,d:.5,fr:.2,p:1,sp:.02,m:18,rl:1.4,rng:38,tc:0xffa000,lim:1},{n:'Baby Gun',by:1,au:1,gg:1,d:0,fr:.1,p:1,sp:0,m:24,rl:2.2,rng:34},{n:'Minigun',au:1,gg:1,lim:1,d:.38,fr:.035,p:1,sp:.06,m:120,rl:3,rng:50,tc:0xffe082},{n:'Revolver',gg:1,lim:1,d:3,fr:.38,p:1,sp:.004,m:6,rl:2,rng:70,tc:0xfff3c0},{n:'Crossbow',ca:1,gg:1,lim:1,d:7,fr:1,p:1,sp:.001,m:1,rl:1.2,rng:90,tc:0xb07a3a},{n:'Double Barrel',gg:1,lim:1,d:.9,fr:.25,p:12,sp:.1,m:2,rl:1.7,rng:18,tc:0xffd9a0},{n:'Flamethrower',au:1,gg:1,lim:1,d:.3,fr:.035,p:1,sp:.1,m:120,rl:2.4,rng:8,tc:0xff7a1a,fl:1},{n:'Laser Rifle',au:1,gg:1,lim:1,d:.62,fr:.09,p:1,sp:.008,m:30,rl:1.8,rng:80,tc:0xff3b3b},{n:'Freeze Ray',au:1,gg:1,lim:1,d:.42,fr:.08,p:1,sp:.02,m:45,rl:1.8,rng:50,tc:0xa0ecff},{n:'Paintball Gun',au:1,gg:1,lim:1,d:.3,fr:.06,p:1,sp:.04,m:60,rl:1.6,rng:40,tc:0xff4fd8,pb:1},{n:'Tommy Gun',au:1,gg:1,lim:1,d:.5,fr:.075,p:1,sp:.045,m:50,rl:2.1,rng:45,tc:0xffc04d},{n:'Burst Rifle',gg:1,lim:1,d:.55,fr:.3,p:3,sp:.012,m:12,rl:1.7,rng:75,tc:0xffee88},{n:'Railgun',gg:1,lim:1,d:9,fr:1.7,p:1,sp:.001,m:3,rl:2.6,rng:140,tc:0x7affff},{n:'Confetti Cannon',gg:1,lim:1,d:1,fr:.8,p:18,sp:.15,m:3,rl:2,rng:14,tc:0xff80c0},{n:'Plasma Pistol',gg:1,lim:1,d:1.6,fr:.2,p:1,sp:.006,m:14,rl:1.4,rng:75,tc:0x76ff03},{n:'Auto Shotgun',au:1,gg:1,lim:1,d:.5,fr:.28,p:7,sp:.085,m:14,rl:2.4,rng:26,tc:0xffcc80},{n:'Dart SMG',au:1,gg:1,lim:1,d:.3,fr:.06,p:1,sp:.03,m:60,rl:1.6,rng:55,tc:0xfff176,dsm:1},{n:'Marksman Rifle',gg:1,lim:1,d:2.6,fr:.34,p:1,sp:.002,m:10,rl:2,rng:120,tc:0xd7ccc8},{n:'Lightning Gun',au:1,gg:1,lg:1,lim:1,d:.32,fr:.05,p:1,sp:.05,m:100,rl:2.2,rng:16,tc:0x80d8ff},{n:'Flare Gun',gg:1,fg:1,lim:1,d:4.5,fr:1.1,p:1,sp:.003,m:1,rl:1.5,rng:60,tc:0xff6d00},{n:'Dual Pistols',au:1,gg:1,lim:1,d:.55,fr:.1,p:1,sp:.02,m:30,rl:1.8,rng:55,tc:0xfff59d},{n:'Harpoon Gun',gg:1,lim:1,d:8,fr:1.3,p:1,sp:.001,m:2,rl:2.2,rng:80,tc:0xb2ebf2,hpn:1},{n:'Bubble Gun',au:1,gg:1,lim:1,d:.22,fr:.07,p:1,sp:.04,m:80,rl:1.6,rng:30,tc:0xb3e5fc,bb:1},{n:'Assault Rifle',au:1,gg:1,lim:1,d:.5,fr:.09,p:1,sp:.025,m:30,rl:1.9,rng:80,tc:0xffe082},{n:'Slingshot',nx:'sling',gg:1,lim:1,d:.8,fr:.45,p:1,sp:.01,m:8,rl:1.7,rng:42,tc:0x9e9e9e,rc:.004},{n:'Nail Gun',nx:'nail',au:1,gg:1,lim:1,d:.34,fr:.055,p:1,sp:.025,m:60,rl:1.8,rng:38,tc:0xdadada,rc:.003},{n:'Throwing Knives',nx:'knives',gg:1,lim:1,d:1.4,fr:.6,p:1,sp:.01,m:6,rl:2.4,rng:32,tc:0xe0e0e0},{n:'Ricochet Rifle',nx:'rico',gg:1,lim:1,d:1.05,fr:.3,p:1,sp:.004,m:12,rl:1.8,rng:80,tc:0x7cffea,rc:.008},{n:'Sonic Blaster',nx:'sonic',gg:1,lim:1,d:2.4,fr:.8,p:1,sp:0,m:8,rl:1.8,rng:11,tc:0x80d8ff,kk:.09},{n:'Golden Knife',nx:'gknife',kn:1,gg:1,lim:1,d:7.5,fr:.38,p:1,sp:0,m:9999,rl:.95,rng:2.7,tc:0xffd21a},{n:'Boomerang Launcher',nx:'boom',gg:1,lim:1,d:2.3,fr:.9,p:1,sp:0,m:3,rl:2,rng:45,tc:0xc98a3c},{n:'Buzzsaw Launcher',nx:'saw',gg:1,lim:1,d:1.5,fr:1.1,p:1,sp:0,m:4,rl:2.2,rng:50,tc:0xcfd8dc},{n:'Grenade Launcher',nx:'gren',gg:1,lim:1,d:6.5,fr:1,p:1,sp:0,m:4,rl:2.4,rng:40,tc:0x6b7a4a,kk:.09},{n:'Sticky Bomb Launcher',nx:'sticky',gg:1,lim:1,d:7,fr:.6,p:1,sp:0,m:5,rl:2.2,rng:45,tc:0xff4fa0,kk:.07},{n:'Acid Spitter',nx:'acid',gg:1,lim:1,d:1.3,fr:.55,p:1,sp:0,m:8,rl:1.8,rng:35,tc:0x7cff3a},{n:'Bee Gun',nx:'bee',gg:1,lim:1,d:1,fr:1.4,p:1,sp:0,m:6,rl:2.2,rng:40,tc:0xffd21f},{n:'Mine Layer',nx:'mine',gg:1,lim:1,d:6.5,fr:.8,p:1,sp:0,m:4,rl:2.2,rng:35,tc:0xff2a2a,kk:.07},{n:'Pirate Cannon',nx:'cannon',gg:1,lim:1,d:9,fr:2.2,p:1,sp:0,m:1,rl:3.6,rng:60,tc:0xffa040,kk:.12},{n:'Meteor Caller',nx:'meteor',gg:1,lim:1,d:10,fr:2.6,p:1,sp:0,m:2,rl:3.6,rng:95,tc:0xff6a1a,kk:.08}];
 const isGP=w=>mode=='sb'&&!!w&&w.k=='gun'&&w.n=='Pistol'&&w.r==4,RN=['Common','Uncommon','Rare','Epic','Legendary'],RC=[0xcccccc,0x4caf50,0x2196f3,0xab47bc,0xff9800],RM=[1,1.1,1.2,1.32,1.45],rar=()=>{const r=Math.random()*100;return r<50?0:r<78?1:r<92?2:r<98?3:4},mk=(g,r=0)=>({...g,k:'gun',r:g.gb?4:r==4&&g.n=='Pistol'&&mode!='sb'?3:r,d:g.d*RM[r],a:g.m,res:g.m*3,rt:0}),pick=()=>G[[0,1,1,2,2,3,3,3,4][Math.random()*9|0]];
 const AM={Pistol:0,SMG:0,Shotgun:0,Rifle:0,Sniper:0,'Gamble Gun':0},AMC={Pistol:0xffd54f,SMG:0x4fc3f7,Shotgun:0xef5350,Rifle:0x66bb6a,Sniper:0xba68c8,'Gamble Gun':0xe040fb},
  own=w=>{Object.defineProperty(w,'res',{get(){return AM[this.n]},set(v){AM[this.n]=v},enumerable:true,configurable:true});return w},
@@ -2248,11 +2248,11 @@ function ewDraw(){const c=ew.ctx;if(!c)return;c.clearRect(0,0,400,400);const R=1
   c.fillStyle='#fff';c.font='bold 28px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(EMN[i],200+Math.cos(ca)*112,200+Math.sin(ca)*112)}
  c.beginPath();c.arc(200,200,r-6,0,6.283);c.fillStyle='rgba(18,24,34,.8)';c.fill();c.fillStyle='#e9eef5';c.font='bold 17px system-ui';c.fillText(ew.sel>=0?EMN[ew.sel]:'Cancel',200,200);
  c.beginPath();c.arc(200+ew.x,200+ew.y,8,0,6.283);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle='#e0997a';c.stroke()}
-const PATCH={ver:'v197',date:'Dec 22',
+const PATCH={ver:'v198',date:'Dec 23',
  cols:[
-  {t:'MAJOR UPDATE',s:'v197',c:'#ffd54f',b:['15 new guns: Gun Game + Sandbox','Slingshot first, Golden Knife last','Boomerang, Buzzsaw, Ricochet Rifle','Grenade, Sticky Bomb, Mine Layer','Acid Spitter, Bee Gun, Sonic Blaster','Pirate Cannon, Meteor Caller + more']},
-  {t:'ALSO NEW',s:'v186 - v196',c:'#8ad4ff',b:['Country map: 1 in 4 BR games','Drive cars: F in / out, Q / E shoot','BR teams: last team standing','Team size follows lobby players','Team kills + teammates-alive HUD','Public chat: press T']},
-  {t:'FIXES + BALANCE',s:'v189 - v197',c:'#ff9ecb',b:['Max health 30% lower (heals same)','Sniper damage 40% lower','Bots curse back harder','Cars no longer wreck each other','Coin count moved up top, bigger','No teams in Gun Game']}]};
+  {t:'MAJOR UPDATE',s:'v198',c:'#ffd54f',b:['All 15 new guns: real mag swaps','Knife flip, ramrod, pouch + more','Short range guns now shoot far','The farther the shot, the less aim','Boomerang, bees, grenades go farther','Sticky bombs blow up at 10 s']},
+  {t:'ALSO NEW',s:'v186 - v197',c:'#8ad4ff',b:['15 new guns: Gun Game + Sandbox','Country map: 1 in 4 BR games','Drive cars: F in / out, Q / E shoot','BR teams: last team standing','Team size follows lobby players','Team kills HUD + chat on T']},
+  {t:'FIXES + BALANCE',s:'v189 - v198',c:'#ff9ecb',b:['Golden Knife: R flips the knife','Max health 30% lower (heals same)','Sniper damage 40% lower','Bots curse back harder','Cars no longer wreck each other','No teams in Gun Game']}]};
 const CARS=[],CAR={c:null,pk:0,side:-1,hit:0,shake:0,t:0},mmRd=[],CSM=[],ENG={o:null,g:null,f:null},CTR={nodes:[],adj:[],segs:[],spawn:[-189.5,.2],wind:null};let STORM0=520,MINI=false,GG=false,CTRY=false,CTCH=false,SK=[0xd9a47c,0xb67b57,0x8a5a3c,0xf0c8a0,0x5b3a29,0xe8b896],HR=[0x222222,0x6b3b1a,0x111111,0xc9a24a,0x8a2b1c,0xdddddd],SC=[0xd32f2f,0x1976d2,0x388e3c,0xfbc02d,0x7b1fa2,0xf57c00,0x00acc1,0xe91e63,0x5d4037,0x455a64,0xafb42b,0x6d4c41],NM=['Rex','Mia','Kai','Zoe','Jax','Luna','Finn','Ivy','Axel','Nova','Remy','Sage','Dax','Lexi','Orin','Pia','Bo','Cass','Dune','Echo','Fox','Gia','Hux','Isa','Jett','Kit','Lux','Max','Neo','Opal','Pax','Quin'];
 function label(t,c){const k=document.createElement('canvas');k.width=256;k.height=64;const x=k.getContext('2d');let px=40;x.font='bold '+px+'px system-ui';while(x.measureText(t).width>220&&px>14){px-=2;x.font='bold '+px+'px system-ui'}const pw=Math.min(236,Math.max(60,x.measureText(t).width+26));x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(128-pw/2,6,pw,52);x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillText(t,128,33);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k),transparent:true}));sp.scale.set(.9,.22,1);sp.position.y=.85;return sp}
 function avatar(skin,hair,zom,cl){const g=new T.Group(),sk=new T.MeshStandardMaterial({color:skin,roughness:.62,bumpMap:NT,bumpScale:.4}),dk=new T.MeshStandardMaterial({color:hair,roughness:.95}),bl=new T.MeshStandardMaterial({color:zom?0xff2222:0x0a0a0a,emissive:zom?0xff0000:0,roughness:.15}),wh=new T.MeshStandardMaterial({color:0xf2f2f2,roughness:.3}),sh=new T.MeshStandardMaterial({color:cl||0x444444,roughness:.9,bumpMap:NT,bumpScale:.6}),ar=[],fr=[];
@@ -2819,7 +2819,7 @@ function rlCy(r,l,c,ax,x=0,y=0,z=0){const q=new T.Mesh(new T.CylinderGeometry(r,
 function rlTr(geo,c,o,x=0,y=0,z=0){const q=new T.Mesh(geo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));q.position.set(x,y,z);return q}
 function rlG(...a){const g=new T.Group();for(const q of a)g.add(q);g.visible=false;return g}
 /* props that are brought in (new magazine, shell, cell, rocket ...) built from simple shapes */
-function rlMk(k,sz,c){
+function rlMk(k,sz,c){if(RLMX[k])return RLMX[k](sz,c);
  if(k=='box')return rlG(rlBx(sz[0],sz[1],sz[2],c),rlBx(sz[0]*.7,.01,sz[2]*.75,0xd9a31a,0,sz[1]/2+.003,0),rlBx(sz[0]*1.12,.008,sz[2]*1.12,0x16181b,0,-sz[1]/2,0));
  if(k=='cell')return rlG(rlBx(sz[0],sz[1],sz[2],c),rlBx(sz[0]*1.2,.007,sz[2]*1.2,0x1b1b22,0,sz[1]/2,0),rlBx(sz[0]*1.2,.007,sz[2]*1.2,0x1b1b22,0,-sz[1]/2,0),rlBx(sz[0]*.45,sz[1]*.6,sz[2]*1.1,0xffffff,0,0,0));
  if(k=='cart')return rlG(rlCy(sz[0],sz[1],c,'z'),rlCy(sz[0]*1.06,.014,0xd9a31a,'z',0,0,sz[1]/2-.007),rlCy(sz[0]*1.02,.01,0xffffff,'z',0,0,-sz[1]/2+.02));
@@ -2964,10 +2964,11 @@ function rlPrep(m,n){
  else if(st=='dual'){const d=m.userData.dual;if(!d)return null;S.olds=[];S.neus=[];S.sls=[];S.plates=m.userData.rlp||[];for(const P of[d.r,d.l]){const o=rlMk('box',[.024,.1,.03],0x2a2a30),q=rlMk('box',[.024,.1,.03],0x2a2a30);P.add(o,q);S.olds.push(o);S.neus.push(q);const sl=[];for(const pp of[[0,.035,-.04],[0,.045,-.18],[0,.066,-.04],[0,.075,-.1]])for(const x of rlFind(P,pp))sl.push({o:x,z:x.position.z});S.sls.push(sl)}}
  for(const o of[S.old,S.neu])if(o&&!o.parent)m.add(o);
  for(const o of S.cas)m.add(o);
+ if(RLN[st])RLN[st].prep(S,sp,m,F);if(sp.post)sp.post(S,m);
  return S}
 function rlS(g){const h=g.children[0],m=h&&h.children[0],w=wpn;if(!m||!w||!RLS[w.n])return null;let S=m.userData.rl;if(S===undefined){try{S=rlPrep(m,w.n)}catch(e){S=null}m.userData.rl=S}return S}
 /* put a model back to its normal look */
-function rlRest(S){if(!S)return;for(const o of S.o)o.visible=true;for(const o of S.hid)o.visible=true;for(const o of[S.old,S.neu,S.st,S.lv])if(o)o.visible=false;for(const q of S.sl)q.o.position.z=q.z;
+function rlRest(S){if(!S)return;if(S.rst)try{S.rst()}catch(e){}for(const o of S.o)o.visible=true;for(const o of S.hid)o.visible=true;for(const o of[S.old,S.neu,S.st,S.lv])if(o)o.visible=false;for(const q of S.sl)q.o.position.z=q.z;
  if(S.pump)S.pump.position.z=S.pz;if(S.bolt){S.bolt.rotation.z=0;S.bolt.position.z=S.bz}if(S.cg)S.cg.rotation.z=0;if(S.bg)S.bg.rotation.x=0;for(const o of S.cas)o.visible=false;
  if(S.xs){rlSeg(S.xs[0],[-.245,.05,-.285],[0,.05,-.07]);rlSeg(S.xs[1],[.245,.05,-.285],[0,.05,-.07])}
  if(S.olds){const d=S.m.userData.dual;if(d){d.r.rotation.z=0;d.l.rotation.z=0}for(const o of S.olds.concat(S.neus))o.visible=false;for(const sl of S.sls)for(const q of sl)q.o.position.z=q.z;for(const o of S.plates)o.visible=true}}
@@ -3114,11 +3115,11 @@ function cycleGun(){const g=inv.map((x,i)=>x&&x.k=='gun'?i:-1).filter(i=>i>=0);i
 function dropSel(){const i=(sel>=0&&inv[sel])?sel:inv.reduce((a,x,j)=>x?j:a,-1);if(i<0)return;const x=inv[i];inv[i]=null;if(x===wpn){wpn=null;sel=-1}if(i==sel&&(x.k=='gren'||x.k=='heal'))sel=-1;const p=H(),f=camera.getWorldDirection(new T.Vector3());spawnDrop(p.x+f.x*1.2,.8,p.z+f.z*1.2,x.k=='gun'?'gun':x.k=='gren'?'gren':'heal',x.k=='gun'?{n:x.n,r:x.r,a:x.a,res:x.res}:x)}
 function reload(){const w=wpn;if(w&&w.nx&&nxReload(w))return;if(w&&w.gb){gbSpin();return}if(w&&w.pg){pgClear();return}if((mode=='sb'&&!(w&&(w.by||(RLS[w.n]&&!isGP(w)))))||!w||w.rt>0||(w.a>=w.m&&mode!='sb')||(!w.inf&&mode!='sb'&&w.res<=0))return;w.rt=w.rl;if(w.by){snd('feed',.9);msg='Feeding the baby...'}else if(!RLS[w.n])snd('reload',.8)}
 function shoot(o,dir){if(CAR.c&&CAR.pk<.55)return;const w=wpn;if(w&&w.gb)return gbShoot(o,dir);if(w&&w.nx)return nxShoot(o,dir);if(w&&w.rk)return rkShoot(o,dir);if(w&&w.by)return byShoot(o,dir);if(w&&w.pg)return pgShoot(o,dir);if(cd>0||!w||w.rt>0)return;if(w.a<=0){reload();return}cd+=w.fr;if(mode!='sb')w.a--;flT=.06;if(w.n=='Dual Pistols')dualSide^=1;kick=w.au?.02:.06;snd(w.n,.8);if(!vr)rcP+=({Pistol:.012,SMG:.0025,Rifle:.004,Shotgun:.03,Sniper:.05}[w.n]||.01);
- for(let i=0;i<w.p;i++){const d=dir.clone().add(new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(w.sp*2*(aimT>.5?.3:1)*(crK>.5?.75:1))).normalize();ray.set(o,d);
+ const RG=nxRG(w),FS=RG>w.rng?nxFarSp(w,o,dir):0;for(let i=0;i<w.p;i++){const d=dir.clone().add(new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(w.sp*2*(aimT>.5?.3:1)*(crK>.5?.75:1)+FS*2)).normalize();ray.set(o,d);
   let bt=1e9,hb=null,hh=false,hr=null;for(const b of colliders)if(ray.intersectBox(b,v3)){const t=v3.distanceTo(o);if(t<bt)bt=t}
   for(const b of bots){if(b.dead||b.ally)continue;if(b.hzf){let tb=1e9,th=1e9;for(const hz of b.hzf()){sph.center.copy(hz.c);sph.radius=hz.r;if(ray.intersectSphere(sph,v3)){const t=v3.distanceTo(o);if(hz.h)th=t;else if(t<tb)tb=t}}const t=Math.min(tb,th);if(t<bt){bt=t;hb=b;hr=null;hh=th<1e9&&th<=tb+1.4*b.zs}continue}sph.center.copy(b.g.position);sph.radius=.55*b.zs;if(ray.intersectSphere(sph,v3)){const t=v3.distanceTo(o);if(t<bt){bt=t;hb=b;hr=null;sph.center.y+=.45*b.zs;sph.radius=.17*b.zs;hh=!!ray.intersectSphere(sph,v3)}}}
   if(NET.pvp&&NET.active&&mode=='br')for(const q of REM.values()){if(!q.alive||!q.g)continue;sph.center.copy(q.g.position);sph.radius=.55;if(ray.intersectSphere(sph,v3)){const t=v3.distanceTo(o);if(t<bt){bt=t;hb=null;hr=q;sph.center.y+=.45;sph.radius=.17;hh=!!ray.intersectSphere(sph,v3)}}}
-  let ht=null;for(const tg of targets){sph.center.set(tg.x,tg.y||1.5,tg.z);sph.radius=tg.r||.6;if(ray.intersectSphere(sph,v3)){const t=v3.distanceTo(o);if(t<bt){bt=t;ht=tg;hb=null;hr=null}}}let hcar=null;if(CARS.length){const cr=carRay(o,d,bt);if(cr){bt=cr.t;hb=null;hr=null;ht=null;hcar=cr}}if(ht){ht.f=2;if(mode=='sb'&&!(w.lim&&bt>w.rng))sbDmg(isGP(w)?1e9:w.d*(bt>w.rng*.6?.6:1),0)}if(w.lim&&bt>w.rng){hb=null;hr=null}if(hcar)carShot(hcar,w,bt,hh);if(hb)hit(hb,isGP(w)?1e9:w.d*(bt>w.rng*.6?.6:1)*(hh?2:1),'You',w.n,hh);if(hr)netHit(hr,w.d*(bt>w.rng*.6?.6:1)*(hh?2:1),w.n,hh);if(i==0)netShot(o,d,Math.min(bt,w.rng),w.n);if(!hb&&!hr&&!ht&&!hcar)impactMark(w,o,d);if(i==0&&!w.fl&&!hb&&!ht&&bt<w.rng)snd('impact',.4,o.clone().addScaledVector(d,bt));if(w.fl){if(i==0)flame(o,d,Math.min(bt,w.rng),1,bt<w.rng)}else if(w.pb){const pc=PSC[Math.random()*6|0];tracer(o,d,Math.min(bt,w.rng),pc);if(hb)psBot(hb,o.clone().addScaledVector(d,bt),pc);else if(!hr&&!ht){const sf=psSurf(o,d,w.rng);if(sf){psSplat(sf.p,sf.n,pc,.22+Math.random()*.2);if(Math.random()<.3)snd('splat',.3,sf.p)}}}else if(w.fg){if(i==0)flare(o,d,Math.min(bt,w.rng),1,bt<w.rng)}else if(w.lg){if(i==0)lightning(o,d,Math.min(bt,w.rng),1)}else if(w.bb){if(i==0){proj(o,d,Math.min(bt,w.rng),1,'bubble',bt<w.rng);if(Math.random()<.5){const d2=d.clone().add(new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.14)).normalize();proj(o,d2,Math.min(bt,w.rng)*(.25+Math.random()*.5),1,'bubble',false);const q=PJ[PJ.length-1];if(q&&q.k=='bubble')q.sz*=.55}}}else if(w.nd||w.ca||w.dsm||w.hpn){if(i==0)proj(o,d,Math.min(bt,w.rng),1,w.nd?'dart':w.ca?'arrow':w.dsm?'sdart':'harp',bt<w.rng)}else if(!w.au||(++tcn&1))tracer(o,d,Math.min(bt,w.rng),w.tc)}
+  let ht=null;for(const tg of targets){sph.center.set(tg.x,tg.y||1.5,tg.z);sph.radius=tg.r||.6;if(ray.intersectSphere(sph,v3)){const t=v3.distanceTo(o);if(t<bt){bt=t;ht=tg;hb=null;hr=null}}}let hcar=null;if(CARS.length){const cr=carRay(o,d,bt);if(cr){bt=cr.t;hb=null;hr=null;ht=null;hcar=cr}}if(ht){ht.f=2;if(mode=='sb'&&!(w.lim&&bt>RG))sbDmg(isGP(w)?1e9:w.d*(bt>w.rng*.6?.6:1),0)}if(w.lim&&bt>RG){hb=null;hr=null}if(hcar)carShot(hcar,w,bt,hh);if(hb)hit(hb,isGP(w)?1e9:w.d*(bt>w.rng*.6?.6:1)*(hh?2:1),'You',w.n,hh);if(hr)netHit(hr,w.d*(bt>w.rng*.6?.6:1)*(hh?2:1),w.n,hh);if(i==0)netShot(o,d,Math.min(bt,RG,NXVIS),w.n);if(!hb&&!hr&&!ht&&!hcar)impactMark(w,o,d);if(i==0&&!w.fl&&!hb&&!ht&&bt<RG)snd('impact',.4,o.clone().addScaledVector(d,bt));if(w.fl){if(i==0)flame(o,d,Math.min(bt,RG,NXVIS),1,bt<RG)}else if(w.pb){const pc=PSC[Math.random()*6|0];tracer(o,d,Math.min(bt,RG,NXVIS),pc);if(hb)psBot(hb,o.clone().addScaledVector(d,bt),pc);else if(!hr&&!ht){const sf=psSurf(o,d,RG);if(sf){psSplat(sf.p,sf.n,pc,.22+Math.random()*.2);if(Math.random()<.3)snd('splat',.3,sf.p)}}}else if(w.fg){if(i==0)flare(o,d,Math.min(bt,RG,NXVIS),1,bt<RG)}else if(w.lg){if(i==0)lightning(o,d,Math.min(bt,RG,NXVIS),1)}else if(w.bb){if(i==0){proj(o,d,Math.min(bt,RG,NXVIS),1,'bubble',bt<RG);if(Math.random()<.5){const d2=d.clone().add(new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.14)).normalize();proj(o,d2,Math.min(bt,RG,NXVIS)*(.25+Math.random()*.5),1,'bubble',false);const q=PJ[PJ.length-1];if(q&&q.k=='bubble')q.sz*=.55}}}else if(w.nd||w.ca||w.dsm||w.hpn){if(i==0)proj(o,d,Math.min(bt,RG,NXVIS),1,w.nd?'dart':w.ca?'arrow':w.dsm?'sdart':'harp',bt<RG)}else if(!w.au||(++tcn&1))tracer(o,d,Math.min(bt,RG,NXVIS),w.tc)}
  netFlush();if(w.a<=0)reload();return true}
 function stab(bat){if(!bat)snd('knife',.9);const head=H(),f=camera.getWorldDirection(new T.Vector3());let n=0;for(const b of bots){if(b.dead||b.ally)continue;const v=b.g.position.clone().sub(head);if(bat?v.length()<2.1*b.zs&&v.normalize().dot(f)>.25:v.length()<1.8*b.zs&&v.normalize().dot(f)>.6){n++;hit(b,bat?4:3,'You',bat?(COS.eq.knife=='swordfish'?'Swordfish':'Bat'):'Knife')}}if(bat&&n)snd('thud',.9)}
 function nearItem(){const h=rig.position.clone().add(new T.Vector3(0,1,0));let b=null,bd=3;for(const it of items){if(it.open||it.gone||it.hand)continue;const d=it.pos.distanceTo(h);if(d<bd&&d<(it.r||9)){bd=d;b=it}}return b}
@@ -4032,7 +4033,7 @@ const _rl=new T.Ray(),_bx1=new T.Box3(new T.Vector3(-.94,.3,-2.2),new T.Vector3(
 function carRay(o,d,maxT){let best=null;for(const c of CARS){if(c===CAR.c)continue;const dx=c.x-o.x,dz=c.z-o.z;if(dx*dx+dz*dz>(maxT+4)*(maxT+4))continue;
   c.g.updateMatrixWorld();_m4.copy(c.g.matrixWorld).invert();_ov.copy(o).applyMatrix4(_m4);_od.copy(d).transformDirection(_m4);_rl.set(_ov,_od);
   for(const B of[_bx1,_bx2]){if(_rl.intersectBox(B,_iv)){const t=_iv.distanceTo(_ov);if(t<maxT&&(!best||t<best.t))best={c,t}}}}return best}
-function carShot(h,w,bt,hh){const c=h.c,dm=w.d*CK.dmgK*(w.p>1?1:1);if(w.lim&&bt>w.rng)return;carDamage(c,dm,'You',w.n);if(c.drv&&c.drv!=='me'&&c.drv.g){c.ai&&(c.ai.hurt=6)}}
+function carShot(h,w,bt,hh){const c=h.c,dm=w.d*CK.dmgK*(w.p>1?1:1);if(w.lim&&bt>nxRG(w))return;carDamage(c,dm,'You',w.n);if(c.drv&&c.drv!=='me'&&c.drv.g){c.ai&&(c.ai.hurt=6)}}
 /* explosions hurt cars too (every explosion goes through explFx) */
 function carBlast(p,R){for(const c of CARS){if(c.dead)continue;const d=Math.hypot(c.x-p.x,c.z-p.z)-1.5;if(d>=R)continue;carDamage(c,170*Math.pow(1-Math.max(0,d)/R,.9),'You','Explosion')}}
 /* engine sound */
@@ -4208,6 +4209,7 @@ function patchBoard(){
  fr(BW+.5,.25,cx,cy+BH/2+.1);fr(BW+.5,.25,cx,cy-BH/2-.1);fr(.25,BH+.5,cx-BW/2-.1,cy);fr(.25,BH+.5,cx+BW/2+.1,cy);
  const ch=new T.MeshStandardMaterial({color:0xf2efe6,roughness:.9});for(let i=0;i<3;i++){const q=new T.Mesh(new T.CylinderGeometry(.05,.05,.5,8),ch);q.rotation.z=Math.PI/2;q.position.set(-1.2+i*.9,cy-BH/2-.2+.2,z+.14);world.add(q)}}
 
+
 /* ================= v197: 15 new guns for Gun Game + sandbox (Slingshot, Nail Gun, Throwing Knives, Ricochet Rifle, Sonic Blaster, Golden Knife, Boomerang Launcher, Buzzsaw Launcher, Grenade Launcher, Sticky Bomb Launcher, Acid Spitter, Bee Gun, Mine Layer, Pirate Cannon, Meteor Caller) ================= */
 const NXQ=[],NXU=new T.Vector3(0,1,0),NXS=[];
 const NXN=['Slingshot','Nail Gun','Throwing Knives','Ricochet Rifle','Sonic Blaster','Golden Knife','Boomerang Launcher','Buzzsaw Launcher','Grenade Launcher','Sticky Bomb Launcher','Acid Spitter','Bee Gun','Mine Layer','Pirate Cannon','Meteor Caller'];
@@ -4216,6 +4218,14 @@ function nxClear(){for(const e of NXQ){try{if(e.m)scene.remove(e.m)}catch(x){}}N
 function nxTick(dt){if(paused)return;for(let i=NXQ.length-1;i>=0;i--){const e=NXQ[i];let done=false;try{done=e.u(dt)}catch(x){done=true;if(window.__dbg)console.log('NXERR',x.stack)}if(done){if(e.m)scene.remove(e.m);if(e.end)try{e.end()}catch(x){}NXQ.splice(i,1)}}}
 function nxAdd(m,u,extra){if(m)scene.add(m);const e={m,u,t:0,...(extra||{})};NXQ.push(e);return e}
 const nxRand=a=>(Math.random()-.5)*a;
+/* v198 FAR SHOTS: a gun that is not made for long range no longer stops its bullet at its range. The bullet keeps going (as far as the map goes) and the further it lands past the gun's good range, the wider it strays. */
+const NXFAR=450,NXVIS=300;
+function nxRG(w){return(w.lim&&!w.fl&&!w.lg&&!w.bb)?NXFAR:w.rng}
+/* extra aim error (radians per axis) for a shot that lands D0 metres away; D0 = how far the aimed line really goes */
+function nxFarSp(w,o,d,D0){if(!w.lim||w.fl||w.lg||w.bb)return 0;if(D0===undefined)D0=nxCast(o,d,NXFAR).t;if(D0<=w.rng)return 0;
+ const k=Math.min(1.5,Math.max(.8,50/Math.max(25,w.rng)));return .025*k*(1-w.rng/D0)*(aimT>.5?.5:1)*(crK>.5?.8:1)}
+/* aim direction with the gun's normal spread (sp) plus the far-range error */
+function nxAimDir(w,o,d,sp){const e=nxFarSp(w,o,d);return nxSpread(d,sp*(aimT>.5?.3:1)*(crK>.5?.75:1)+e)}
 function nxSpread(d,s){return d.clone().add(new T.Vector3(nxRand(s*2),nxRand(s*2),nxRand(s*2))).normalize()}
 function nxBoxN(b,p){const e=[[Math.abs(p.x-b.min.x),-1,0,0],[Math.abs(p.x-b.max.x),1,0,0],[Math.abs(p.y-b.min.y),0,-1,0],[Math.abs(p.y-b.max.y),0,1,0],[Math.abs(p.z-b.min.z),0,0,-1],[Math.abs(p.z-b.max.z),0,0,1]];let m=e[0];for(const q of e)if(q[0]<m[0])m=q;return new T.Vector3(m[1],m[2],m[3])}
 function nxGroundT(o,d,max){if(d.y>=0)return 1e9;for(let t=.5;t<=max+.5;t+=.5){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<TH(x,z)){let a=t-.5,b=t;for(let k=0;k<6;k++){const m=(a+b)/2;if(o.y+d.y*m<TH(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return Math.min(b,max+1)}}return 1e9}
@@ -4260,25 +4270,26 @@ function nxHand(){const h=(vr?hv:hc).children[0],f=h&&h.userData.fl;if(f){const 
 /* ---------- per-gun firing ---------- */
 const NXF={
  /* 1 SLINGSHOT: a rock that flies fast, weak but accurate */
- sling(w,o,d){const dd=nxSpread(d,w.sp||.01),r=nxCast(o,dd,w.rng),fall=r.t>w.rng*.6?.7:1;nxApply(r,w.d*fall,w);if(r.k=='wall'||r.k=='ground')nxSpark(o.clone().addScaledVector(dd,r.t),r.n);
-  const m=new T.Mesh(new T.IcosahedronGeometry(.05,0),nxMat('rock',0x8d8d8d,{roughness:.9,metalness:0}));nxFly(m,nxHand()||o.clone().addScaledVector(dd,.6),dd,r.t,65,9);netShot(o,dd,Math.min(r.t,w.rng),w.n)},
+ sling(w,o,d){const dd=nxAimDir(w,o,d,w.sp||.01),r=nxCast(o,dd,NXFAR),fall=r.t>w.rng*.6?.7:1;nxApply(r,w.d*fall,w);if(r.k=='wall'||r.k=='ground')nxSpark(o.clone().addScaledVector(dd,r.t),r.n);
+  const m=new T.Mesh(new T.IcosahedronGeometry(.05,0),nxMat('rock',0x8d8d8d,{roughness:.9,metalness:0}));nxFly(m,nxHand()||o.clone().addScaledVector(dd,.6),dd,r.t,Math.max(65,r.t/.45),9);netShot(o,dd,Math.min(r.t,NXVIS),w.n)},
  /* 2 NAIL GUN: very fast small nails that stay stuck in walls */
- nail(w,o,d){const dd=nxSpread(d,w.sp),r=nxCast(o,dd,w.rng),fall=r.t>w.rng*.6?.7:1;nxApply(r,w.d*fall,w,2.4);tracer(o,dd,Math.min(r.t,w.rng),0xdadada);
-  if((r.k=='wall'||r.k=='ground')&&r.t<w.rng){const m=new T.Mesh(new T.CylinderGeometry(.012,.012,.12,5),nxMat('nail',0xc9c9c9,{metalness:.8}));m.geometry=m.geometry.clone();m.geometry.rotateX(Math.PI/2);nxStick(m,o.clone().addScaledVector(dd,r.t-.04),dd,6)}netShot(o,dd,Math.min(r.t,w.rng),w.n)},
+ nail(w,o,d){const dd=nxAimDir(w,o,d,w.sp),r=nxCast(o,dd,NXFAR),fall=r.t>w.rng*.6?.7:1;nxApply(r,w.d*fall,w,2.4);tracer(o,dd,Math.min(r.t,NXVIS),0xdadada);
+  if((r.k=='wall'||r.k=='ground')&&r.t<NXFAR){const m=new T.Mesh(new T.CylinderGeometry(.012,.012,.12,5),nxMat('nail',0xc9c9c9,{metalness:.8}));m.geometry=m.geometry.clone();m.geometry.rotateX(Math.PI/2);nxStick(m,o.clone().addScaledVector(dd,r.t-.04),dd,6)}netShot(o,dd,Math.min(r.t,NXVIS),w.n)},
  /* 3 THROWING KNIVES: three spinning knives in a fan, they stick in walls */
- knives(w,o,d){const up=new T.Vector3(0,1,0),rt=new T.Vector3().crossVectors(d,up).normalize();for(let i=-1;i<=1;i++){const dd=d.clone().addScaledVector(rt,i*.05).add(new T.Vector3(0,nxRand(.01),0)).normalize(),r=nxCast(o,dd,w.rng),fall=r.t>w.rng*.7?.7:1;nxApply(r,w.d*fall,w,2.2);
-   const kn=nxKnifeMesh(.9);const end=r.t<w.rng?(p)=>{if(r.k=='wall'||r.k=='ground'){const m=nxKnifeMesh(.9);nxStick(m,p.clone().addScaledVector(dd,-.05),dd,8)}}:null;nxFly(kn,nxHand()||o.clone().addScaledVector(dd,.6),dd,r.t,52,0,end);if(i==0)netShot(o,dd,Math.min(r.t,w.rng),w.n)}},
+ knives(w,o,d0){const d=nxAimDir(w,o,d0,0),up=new T.Vector3(0,1,0),rt=new T.Vector3().crossVectors(d,up).normalize();for(let i=-1;i<=1;i++){const dd=d.clone().addScaledVector(rt,i*.05).add(new T.Vector3(0,nxRand(.01),0)).normalize(),r=nxCast(o,dd,NXFAR),fall=r.t>w.rng*.7?.7:1;nxApply(r,w.d*fall,w,2.2);
+   const kn=nxKnifeMesh(.9);const end=r.t<NXFAR?(p)=>{if(r.k=='wall'||r.k=='ground'){const m=nxKnifeMesh(.9);nxStick(m,p.clone().addScaledVector(dd,-.05),dd,8)}}:null;nxFly(kn,nxHand()||o.clone().addScaledVector(dd,.6),dd,r.t,Math.max(52,r.t/.5),0,end);if(i==0)netShot(o,dd,Math.min(r.t,NXVIS),w.n)}},
  /* 4 RICOCHET RIFLE: bullets bounce off walls and the ground up to 3 times */
- rico(w,o,d){let po=o.clone(),pd=d.clone(),left=w.rng,dm=w.d,hitSome=false;for(let b=0;b<4&&left>0;b++){const r=nxCast(po,pd,left),pe=po.clone().addScaledVector(pd,r.t);nxLine(po,pe,b?0x7cffea:0xaaffff,.18);if(b==0)tracer(po,pd,Math.min(r.t,left),0x7cffea);
+ rico(w,o,d0){const d=nxAimDir(w,o,d0,w.sp);let po=o.clone(),pd=d.clone(),left=NXFAR,dm=w.d,hitSome=false;for(let b=0;b<4&&left>0;b++){const r=nxCast(po,pd,left),pe=po.clone().addScaledVector(pd,r.t);nxLine(po,pe,b?0x7cffea:0xaaffff,.18);if(b==0)tracer(po,pd,Math.min(r.t,left,NXVIS),0x7cffea);
    if(r.k=='bot'||r.k=='rem'||r.k=='tgt'||r.k=='car'){nxApply(r,dm,w,2);hitSome=true;nxSpark(pe,pd.clone().negate());break}
    if(r.k=='wall'||r.k=='ground'){nxSpark(pe,r.n);nxPuff(pe,0x7cffea,.09,.18,2);snd('click',.35,pe);const dot=pd.dot(r.n);pd=pd.clone().addScaledVector(r.n,-2*dot).normalize();po=pe.clone().addScaledVector(r.n,.06);left-=r.t;dm*=.78}else break}
-  netShot(o,d,Math.min(w.rng,60),w.n)},
+  netShot(o,d,Math.min(NXVIS,150),w.n)},
  /* 5 SONIC BLASTER: a cone shock-wave, damages and shoves everything in front */
  sonic(w,o,d){const R=11,ang=.62;const f=d.clone();const hits=[];for(const b of bots){if(b.dead||b.ally)continue;const c=b.g.position.clone();c.y+=.2;const v=c.clone().sub(o),L=v.length();if(L>R+.5*b.zs||L<.01)continue;if(v.normalize().dot(f)<Math.cos(ang))continue;if(!los(o,c))continue;hits.push([b,L])}
   for(const [b,L] of hits){const k=1-L/(R+1);hit(b,w.d*(.45+.55*k),'You',w.n,false);nxKnock(b,o,3.2*k+.6)}
   if(NET.pvp&&NET.active&&mode=='br')for(const q of REM.values()){if(!q.alive||!q.g)continue;const v=q.g.position.clone().sub(o),L=v.length();if(L>R||v.normalize().dot(f)<Math.cos(ang))continue;netHit(q,w.d*(1-L/(R+3)),w.n,false)}
   for(const tg of targets){const v=new T.Vector3(tg.x,tg.y||1.5,tg.z).sub(o),L=v.length();if(L<R&&v.normalize().dot(f)>Math.cos(ang)){tg.f=2;if(mode=='sb')sbDmg(w.d,0)}}
   for(let i=0;i<4;i++){const m=new T.Mesh(new T.TorusGeometry(1,.035,6,28),new T.MeshBasicMaterial({color:i%2?0x80d8ff:0xe1f5fe,transparent:true,opacity:.85,depthWrite:false}));m.position.copy(o).addScaledVector(f,.8);m.lookAt(o.clone().add(f));const e=nxAdd(m,function(dt){e.t+=dt-(0);const k=Math.max(0,e.t-i*.06)/.32;m.position.copy(o).addScaledVector(f,.8+k*R);m.scale.setScalar(.2+k*R*Math.tan(ang)*.9);m.material.opacity=.85*(1-Math.min(1,k));return k>=1})}
+  {const dd=nxAimDir(w,o,d,.012),r=nxCast(o,dd,NXFAR);if(r.t>R+.5){nxApply(r,w.d*.3,w,1);if(r.k=='bot')nxKnock(r.o,o,.5);nxLine(o.clone().addScaledVector(dd,R*.9),o.clone().addScaledVector(dd,Math.min(r.t,NXVIS)),0x80d8ff,.25)}}
   netShot(o,d,8,w.n)},
  /* 6 GOLDEN KNIFE: melee, one hit kills in Gun Game */
  gknife(w,o,d){const head=H();let n=0;for(const b of bots){if(b.dead||b.ally)continue;const v=b.g.position.clone().sub(head);if(v.length()<2.7*b.zs&&v.normalize().dot(d)>.45){n++;hit(b,w.d,'You',w.n,false)}}
@@ -4286,9 +4297,9 @@ const NXF={
   for(const tg of targets){const v=new T.Vector3(tg.x,tg.y||1.5,tg.z).sub(head);if(v.length()<3&&v.normalize().dot(d)>.45){n++;tg.f=2;if(mode=='sb')sbDmg(w.d,0)}}
   if(n)snd('thud',.7);nxPuff(head.clone().addScaledVector(d,1.1),0xffe27a,.1,.14,3)},
  /* 7 BOOMERANG LAUNCHER: flies out in a curve, comes back, hits both ways */
- boom(w,o,d){const m=nxBoomMesh(),o0=nxHand()||o.clone().addScaledVector(d,.6);const v=d.clone().multiplyScalar(30),up=new T.Vector3(0,1,0),hitAt=new Map();let ph=0;m.position.copy(o0);
+ boom(w,o,d){const m=nxBoomMesh(),o0=nxHand()||o.clone().addScaledVector(d,.6);const v=d.clone().multiplyScalar(30),up=new T.Vector3(0,1,0),hitAt=new Map(),D0=nxCast(o,d,70).t,outT=Math.max(.55,Math.min(1.6,(D0+4)/30)),turn=.3/outT;let ph=0;m.position.copy(o0);v.applyAxisAngle(up,-turn*Math.min(outT,D0/30)/2);
   const e=nxAdd(m,function(dt){e.t+=dt;const p=m.position;m.rotation.y+=24*dt;
-   if(ph==0){v.applyAxisAngle(up,.5*dt);if(e.t>.62)ph=1}else{const tg=H();tg.y-=.35;const dv=tg.sub(p),L=dv.length();if(L<1.4){if(wpn===w&&w.a<w.m){w.a++;snd('pick',.5)}return true}v.lerp(dv.normalize().multiplyScalar(30),Math.min(1,dt*5))}
+   if(ph==0){v.applyAxisAngle(up,turn*dt);if(e.t>outT)ph=1}else{const tg=H();tg.y-=.35;const dv=tg.sub(p),L=dv.length();if(L<1.4){if(wpn===w&&w.a<w.m){w.a++;snd('pick',.5)}return true}v.lerp(dv.normalize().multiplyScalar(30),Math.min(1,dt*5))}
    const step=v.clone().multiplyScalar(dt),sl=step.length(),sd=step.clone().normalize();
    if(ph==0&&sl>0){const r=nxCast(p,sd,sl+.3);if(r.k=='wall'||r.k=='ground'){ph=1;nxSpark(p.clone(),NXU)}}
    p.add(step);
@@ -4302,24 +4313,24 @@ const NXF={
    for(const b of bots){if(b.dead||b.ally)continue;if(b.g.position.distanceTo(p)<.7*b.zs+.4){const lt=hitAt.get(b);if(lt===undefined||e.t-lt>.3){hitAt.set(b,e.t);hit(b,w.d,'You',w.n,false);nxSpark(p.clone(),NXU)}}}
    if(NET.pvp&&NET.active&&mode=='br')for(const q of REM.values()){if(!q.alive||!q.g)continue;if(q.g.position.distanceTo(p)<.9){const lt=hitAt.get(q);if(lt===undefined||e.t-lt>.3){hitAt.set(q,e.t);netHit(q,w.d,w.n,false)}}}
    for(const tg of targets){if(Math.hypot(tg.x-p.x,(tg.y||1.5)-p.y,tg.z-p.z)<(tg.r||.6)+.35){const lt=hitAt.get(tg);if(lt===undefined||e.t-lt>.3){hitAt.set(tg,e.t);tg.f=2;if(mode=='sb')sbDmg(w.d,0)}}}
-   return e.t>3.4})},
+   return e.t>4.6})},
  /* 9 GRENADE LAUNCHER: a bouncing shell that goes off after 1.6 s or when it touches someone */
- gren(w,o,d){nxLob(w,o,d,{sp:27,g:15,fuse:1.6,bounce:.45,mesh:nxShellMesh(0x5d7a3a),touch:true,tr:.9,done:(p)=>nxBlast(p,5,w.d,w,{kb:2.5})})},
+ gren(w,o,d){nxLob(w,o,d,{sp:35,g:15,fuse:1.3,bounce:.45,mesh:nxShellMesh(0x5d7a3a),touch:true,tr:.9,done:(p)=>nxBlast(p,5,w.d,w,{kb:2.5})})},
  /* 10 STICKY BOMB LAUNCHER: sticks to walls and bots, R detonates every one you have placed */
  sticky(w,o,d){if(!NXF._stkMsg){NXF._stkMsg=1;msg='STICKY BOMBS: press R to detonate them';lastMsg=''}
   const live=NXQ.filter(e=>e.kind=='stick');if(live.length>=6){live[0].go=true}
-  nxLob(w,o,d,{sp:32,g:7,fuse:99,bounce:0,stick:true,mesh:nxStickyMesh(),done:(p)=>nxBlast(p,4.4,w.d,w,{col:0xff4fa0,kb:2})})},
+  nxLob(w,o,d,{sp:32,g:7,fuse:10,bounce:0,stick:true,mesh:nxStickyMesh(),done:(p)=>nxBlast(p,4.4,w.d,w,{col:0xff4fa0,kb:2})})},
  /* 11 ACID SPITTER: lobbed glob, leaves a burning puddle */
- acid(w,o,d){nxLob(w,o,d,{sp:24,g:13,fuse:3,bounce:0,touch:true,mesh:nxGlobMesh(),hitdm:w.d,done:(p,r)=>nxPuddle(p,w)})},
+ acid(w,o,d){nxLob(w,o,d,{sp:30,g:11,fuse:9,bounce:0,touch:true,mesh:nxGlobMesh(),hitdm:w.d,done:(p,r)=>nxPuddle(p,w)})},
  /* 12 BEE GUN: 5 bees fly to the nearest enemy and sting */
  bee(w,o,d){const start=nxHand()||o.clone().addScaledVector(d,.6);for(let i=0;i<5;i++)nxBee(w,start.clone(),d.clone().add(new T.Vector3(nxRand(.5),nxRand(.4),nxRand(.5))).normalize(),i)},
  /* 13 MINE LAYER: sticks to the first surface, arms, then blows when anyone walks near */
  mine(w,o,d){const live=NXQ.filter(e=>e.kind=='mine');if(live.length>=6)live[0].go=true;
-  nxLob(w,o,d,{sp:22,g:14,fuse:99,bounce:0,stick:true,flat:true,mesh:nxMineMesh(),kind:'mine',arm:1,done:(p)=>nxBlast(p,4.2,w.d,w,{col:0xff6a2a,kb:3})})},
+  nxLob(w,o,d,{sp:26,g:14,fuse:99,bounce:0,stick:true,flat:true,mesh:nxMineMesh(),kind:'mine',arm:1,done:(p)=>nxBlast(p,4.2,w.d,w,{col:0xff6a2a,kb:3})})},
  /* 14 PIRATE CANNON: slow heavy cannonball with a huge blast */
- cannon(w,o,d){kick=.16;if(!vr)rcP+=.04;nxPuff(o.clone().addScaledVector(d,1),0x9e9e9e,.5,.55,2.5);nxLob(w,o,d,{sp:44,g:9,fuse:5,bounce:0,touch:true,tr:.9,mesh:nxBallMesh(),trail:true,done:(p)=>nxBlast(p,6.6,w.d,w,{col:0xff7a20,kb:5,sk:12})})},
+ cannon(w,o,d){kick=.16;if(!vr)rcP+=.04;nxPuff(o.clone().addScaledVector(d,1),0x9e9e9e,.5,.55,2.5);nxLob(w,o,d,{sp:44,g:9,fuse:9,bounce:0,touch:true,tr:.9,mesh:nxBallMesh(),trail:true,done:(p)=>nxBlast(p,6.6,w.d,w,{col:0xff7a20,kb:5,sk:12})})},
  /* 15 METEOR CALLER: marks a spot, a meteor lands there 1.5 s later */
- meteor(w,o,d){const a=nxAimPoint(o,d,Math.min(w.rng,95)),P=a.p.clone();if(a.r.k=='wall')P.addScaledVector(a.r.n,.5);if(a.r.k=='bot')P.y=Math.max(TH(P.x,P.z),P.y-1);
+ meteor(w,o,d0){const d=nxAimDir(w,o,d0,0),a=nxAimPoint(o,d,NXFAR),P=a.p.clone();if(!a.r.k)P.y=TH(P.x,P.z);if(a.r.k=='wall')P.addScaledVector(a.r.n,.5);if(a.r.k=='bot')P.y=Math.max(TH(P.x,P.z),P.y-1);
   const ring=new T.Mesh(new T.RingGeometry(5.2,6.6,40),new T.MeshBasicMaterial({color:0xff4a1a,transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(P.x,Math.max(TH(P.x,P.z),P.y)+.15,P.z);
   const rock=new T.Mesh(new T.IcosahedronGeometry(1.1,1),nxBas('met',0xff8a30));rock.visible=false;const grp=new T.Group();grp.add(ring,rock);const core=new T.Mesh(new T.IcosahedronGeometry(.8,0),nxBas('met2',0x3a1a10));rock.add(core);
   const dirv=new T.Vector3(.35,-1,.2).normalize();let landed=false;snd('Meteor Caller',.6,P);
@@ -4328,7 +4339,7 @@ const NXF={
    if(e.t>=1.5&&!landed){landed=true;nxBlast(P,7.5,w.d,w,{col:0xff6a1a,kb:6,sk:14});for(let i=0;i<6;i++)nxPuff(P.clone().add(new T.Vector3(nxRand(5),.4+Math.random()*1.4,nxRand(5))),0x4a2a1a,1.2,.9,2);return true}return false})}
 };
 /* ---------- projectile helpers ---------- */
-function nxLob(w,o,d,c){const m=c.mesh,start=nxHand()||o.clone().addScaledVector(d,.7),v=d.clone().multiplyScalar(c.sp);m.position.copy(start);let stuck=null,bn=0,armed=!c.arm,rest=false;
+function nxLob(w,o,d,c){const m=c.mesh,start=nxHand()||o.clone().addScaledVector(d,.7),v=d.clone().multiplyScalar(c.sp);m.position.copy(start);let stuck=null,bn=0,armed=!c.arm,rest=false,ft=null;
  const e=nxAdd(m,function(dt){e.t+=dt;const p=m.position;
   if(stuck){if(stuck.b){if(stuck.b.dead){stuck=null;rest=false;v.set(0,-1,0)}else p.copy(stuck.b.g.position).add(stuck.off)}}
   if(!stuck&&!rest){v.y-=c.g*dt;const sl=v.length()*dt,sd=v.clone().normalize(),r=nxCast(p,sd,sl+.12);
@@ -4338,7 +4349,7 @@ function nxLob(w,o,d,c){const m=c.mesh,start=nxHand()||o.clone().addScaledVector
     else if(r.k=='rem'||r.k=='car'||r.k=='tgt'){p.addScaledVector(sd,Math.max(0,r.t-.1));if(c.hitdm)nxApply(r,c.hitdm,w);if(c.stick&&r.k!='car'){stuck={b:null,off:null}}else return nxEnd(e,c,p,r)}
     else if(r.k=='wall'||r.k=='ground'){p.addScaledVector(sd,Math.max(0,r.t-.08));
      if(c.stick){stuck={b:null,off:null};if(c.flat&&r.n){m.position.addScaledVector(r.n,.04);m.lookAt(p.clone().add(r.n))}}
-     else if(c.bounce>0&&bn<2&&v.length()>5){const dot=v.dot(r.n);v.addScaledVector(r.n,-2*dot).multiplyScalar(c.bounce);bn++;if(r.n.y>.5&&Math.abs(v.y)<2)rest=true}
+     else if(c.bounce>0&&bn<2&&v.length()>5){const dot=v.dot(r.n);v.addScaledVector(r.n,-2*dot).multiplyScalar(c.bounce);bn++;if(ft===null)ft=e.t;if(r.n.y>.5&&Math.abs(v.y)<2)rest=true}
      else return nxEnd(e,c,p,r)}
     else p.addScaledVector(sd,sl)}
    else p.addScaledVector(sd,sl);
@@ -4348,11 +4359,11 @@ function nxLob(w,o,d,c){const m=c.mesh,start=nxHand()||o.clone().addScaledVector
   if(c.arm&&armed&&stuck){for(const b of bots){if(b.dead||b.ally)continue;if(b.g.position.distanceTo(p)<2.5*Math.max(1,b.zs*.8)){return nxEnd(e,c,p,null)}}
    if(NET.pvp&&NET.active&&mode=='br')for(const q of REM.values()){if(q.alive&&q.g&&q.g.position.distanceTo(p)<2.3)return nxEnd(e,c,p,null)}}
   if(e.go)return nxEnd(e,c,p,null);
-  if(e.t>=c.fuse&&!c.arm)return nxEnd(e,c,p,null);if(c.arm&&e.t>45)return nxEnd(e,c,p,null);if(e.t>12)return true;return false},{kind:c.stick?(c.kind||'stick'):'lob'});return e}
+  if(!c.arm){if(c.bounce>0){if((ft!==null&&e.t-ft>=c.fuse)||e.t>c.fuse+5)return nxEnd(e,c,p,null)}else if(e.t>=c.fuse)return nxEnd(e,c,p,null)}if(c.arm&&e.t>45)return nxEnd(e,c,p,null);if(e.t>12)return true;return false},{kind:c.stick?(c.kind||'stick'):'lob'});return e}
 function nxEnd(e,c,p,r){const pp=p.clone();try{c.done(pp,r)}catch(x){if(window.__dbg)console.log('NXERR',x.stack)}return true}
 function nxDetonate(){let n=0;for(const e of NXQ)if(e.kind=='stick'){e.go=true;n++}return n}
 /* reload key: sticky bombs go off instead */
-function nxReload(w){if(w.nx=='sticky'&&NXQ.some(e=>e.kind=='stick')){nxDetonate();return true}if(w.kn)return true;return false}
+function nxReload(w){if(w.nx=='sticky'&&NXQ.some(e=>e.kind=='stick')){nxDetonate();return true}if(w.kn){if(!(w.rt>0)&&!dead&&w.rl>0)w.rt=w.rl;return true}return false}
 function nxPuddle(p,w){const gy=Math.max(TH(p.x,p.z),p.y-1.5);const m=new T.Mesh(new T.CircleGeometry(2.3,28),new T.MeshBasicMaterial({color:0x7cff3a,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(p.x,Math.max(gy,p.y>gy+2?gy:p.y)+.06,p.z);let tk=0;snd('splat',.6,p);
  const e=nxAdd(m,function(dt){e.t+=dt;tk+=dt;m.material.opacity=.4+.15*Math.sin(e.t*7)-Math.max(0,e.t-4)*.4;if(Math.random()<.4)nxPuff(new T.Vector3(p.x+nxRand(3.6),m.position.y+.1,p.z+nxRand(3.6)),0xb6ff6a,.1,.5,1.2);
   if(tk>=.3){tk=0;for(const b of bots){if(b.dead||b.ally)continue;const q=b.g.position;if(Math.hypot(q.x-p.x,q.z-p.z)<2.3+.3*b.zs&&Math.abs(q.y-m.position.y)<2.4)hit(b,w.d*.3,'You',w.n,false)}
@@ -4362,12 +4373,12 @@ function nxPuddle(p,w){const gy=Math.max(TH(p.x,p.z),p.y-1.5);const m=new T.Mesh
   return e.t>5.5})}
 function nxBee(w,pos,dir,i){const m=nxBeeMesh(),v=dir.clone().multiplyScalar(11);m.position.copy(pos);let tg=null,stung=false;
  const e=nxAdd(m,function(dt){e.t+=dt;const p=m.position;
-  if(!tg||tg.dead){tg=null;let bd=40;for(const b of bots){if(b.dead||b.ally)continue;const dd=b.g.position.distanceTo(p);if(dd<bd){bd=dd;tg=b}}}
+  if(!tg||tg.dead){tg=null;let bd=90;for(const b of bots){if(b.dead||b.ally)continue;const dd=b.g.position.distanceTo(p);if(dd<bd){bd=dd;tg=b}}}
   if(tg){const to=tg.g.position.clone();to.y+=.1;const dv=to.sub(p),L=dv.length();v.lerp(dv.normalize().multiplyScalar(15),Math.min(1,dt*(4+i*.4)));if(L<.7*tg.zs+.3){hit(tg,w.d,'You',w.n,false);snd('hitm',.3,p);nxSpark(p.clone(),NXU);return true}}
   else{if(NET.pvp&&NET.active&&mode=='br'){for(const q of REM.values()){if(q.alive&&q.g&&q.g.position.distanceTo(p)<.9){netHit(q,w.d,w.n,false);return true}}}}
   v.x+=nxRand(dt*55);v.y+=nxRand(dt*55);v.z+=nxRand(dt*55);const sl=v.length()*dt,sd=v.clone().normalize(),r=nxCast(p,sd,sl+.2);if(r.k=='wall'||r.k=='ground'){v.addScaledVector(r.n,-2*v.dot(r.n)*.8);p.addScaledVector(r.n,.12)}else p.addScaledVector(sd,sl);
   if(tg===null&&e.t>2.5)return true;
-  m.rotation.y=Math.atan2(v.x,v.z);m.children[2].rotation.z=Math.sin(e.t*70)*.7;m.children[3].rotation.z=-Math.sin(e.t*70)*.7;return e.t>5})}
+  m.rotation.y=Math.atan2(v.x,v.z);m.children[2].rotation.z=Math.sin(e.t*70)*.7;m.children[3].rotation.z=-Math.sin(e.t*70)*.7;return e.t>8})}
 /* ---------- meshes ---------- */
 function nxKnifeMesh(s){const g=new T.Group(),bl=new T.Mesh(new T.BoxGeometry(.016,.004,.16*s),nxMat('kb',0xd8dde3,{metalness:.9,roughness:.2})),hd=new T.Mesh(new T.BoxGeometry(.02,.02,.07*s),nxMat('kh',0x222428));bl.position.z=-.05;hd.position.z=.07;g.add(bl,hd);return g}
 function nxBoomMesh(){const g=new T.Group(),a=new T.Mesh(new T.BoxGeometry(.5,.04,.12),nxMat('bm',0xc98a3c,{metalness:.1,roughness:.7})),b=new T.Mesh(new T.BoxGeometry(.5,.04,.12),nxMat('bm',0xc98a3c,{metalness:.1,roughness:.7}));a.position.set(-.2,0,-.04);a.rotation.y=.55;b.position.set(.2,0,-.04);b.rotation.y=-.55;const s=new T.Mesh(new T.BoxGeometry(.54,.045,.03),nxMat('bs',0xe53935));s.position.set(-.2,0,-.04);s.rotation.y=.55;g.add(a,b);return g}
@@ -4427,5 +4438,86 @@ Object.assign(PF,{'Slingshot':14,'Nail Gun':10,'Throwing Knives':10,'Ricochet Ri
  'Pirate Cannon':(g,M,C,r)=>{CY(g,.06,.34,0,.06,-.22,0x5d4037,'z');CY(g,.052,.38,0,.06,-.24,0x3a3a3c,'z');CY(g,.072,.03,0,.06,-.4,0xb8860b,'z');CY(g,.07,.03,0,.06,-.1,0xb8860b,'z');CY(g,.066,.03,0,.06,-.28,0xb8860b,'z');SP(g,.045,0,.06,.0,0x212121);BM(g,.09,.025,.14,0,-.005,-.16,0x6d4c41);BM(g,.04,.1,.045,0,-.065,.03,0x4e342e);BM(g,.01,.045,.01,0,.13,.0,0xffeb3b);SP(g,.014,0,.16,.0,0xff9800);BR(g,r);return FX(g,-.47,0xffa040,.06)},
  'Meteor Caller':(g,M,C,r)=>{CY(g,.016,.55,0,.04,-.2,0x5d4037,'z');CY(g,.022,.03,0,.04,-.46,0xb8860b,'z');const rock=SP(g,.07,0,.05,-.52,0xff6a1a);const core=SP(g,.045,0,.05,-.52,0xffd54f);for(let i=0;i<4;i++){const a=i/4*Math.PI*2,c=SP(g,.02,Math.cos(a)*.1,.05+Math.sin(a)*.1,-.52,0xff9800)}const ring=new T.Mesh(new T.TorusGeometry(.1,.008,6,20),new T.MeshBasicMaterial({color:0xffb74d}));ring.position.set(0,.05,-.52);g.add(ring);BM(g,.04,.05,.07,0,.0,.07,0x3e2723);BR(g,r);return FX(g,-.6,0xff8a30,.05)}
  });})();
-</script></body></html>
 
+
+/* ================= v198: reload animations for the 15 new guns =================
+   Every gun gets the reload that fits how it works: tank and magazine swaps, a break-open grenade launcher,
+   a jar of bees, a rock into the slingshot pouch, knives slotted one by one, a rammed cannonball, a knife flip ... */
+const RLMX={
+ rock:()=>rlG(new T.Mesh(new T.SphereGeometry(.026,10,8),rlBM(0x9e9e9e))),
+ /* knife prop: origin at the guard, blade runs forward (-z) */
+ knife:()=>rlG(rlBx(.014,.004,.2,0xdde3e8,0,0,-.1),rlBx(.02,.02,.08,0x212121,0,0,.04),rlBx(.04,.008,.012,0xffd54f,0,0,0)),
+ boom:()=>{const a=rlBx(.2,.03,.05,0xc98a3c,-.06,0,0),b=rlBx(.2,.03,.05,0xc98a3c,.06,0,0);a.rotation.y=.5;b.rotation.y=-.5;return rlG(a,b)},
+ sticky:()=>{const g=rlG(new T.Mesh(new T.SphereGeometry(.045,12,10),rlBM(0xff4fa0)));for(let i=0;i<4;i++){const s=new T.Mesh(new T.SphereGeometry(.018,8,6),rlBM(0xff8cc4));s.position.set(Math.cos(i*1.6)*.035,Math.sin(i*1.6)*.035,0);g.add(s)}return g},
+ ember:()=>{const g=rlG(new T.Mesh(new T.SphereGeometry(.07,12,10),rlBM(0xff6a1a)),new T.Mesh(new T.SphereGeometry(.045,10,8),rlBM(0xffd54f)));for(let i=0;i<4;i++){const a=i/4*Math.PI*2,s=new T.Mesh(new T.SphereGeometry(.02,8,6),rlBM(0xff9800));s.position.set(Math.cos(a)*.1,Math.sin(a)*.1,0);g.add(s)}return g},
+ ball:()=>rlG(new T.Mesh(new T.SphereGeometry(.048,14,12),rlBM(0x26262a))),
+ /* ramrod: the thick head is at the origin, the rod runs back (+z) */
+ rod:()=>rlG(rlCy(.026,.03,0x8d6e63,'z',0,0,0),rlCy(.007,.34,0x8d6e63,'z',0,0,-.17),rlCy(.014,.05,0x5d4037,'z',0,0,-.35))
+};
+/* the small helpers the new styles share */
+const rlHold=(S,p,hand)=>sb3(hand,S.ho);
+const rlOne=(a,b)=>[a[0],a[1],a[2]];
+/* ---------- the four new styles ---------- */
+/* slingshot: a stone from your pocket into the pouch, then a test pull of the band */
+function rlSlingS(C){const{S,sp,p}=C,RH=S.ho,H0=S.h0,Pc=S.pc,W=sp.w,Wg=ad3(W,RH),Wq=ad3(W,ad3(RH,[0,.035,.11]));
+ const K=[[0,H0],[.12,Pc],[.26,Pc],[.50,Wq],[.60,Wg],[.66,Wg],[.82,ad3(Wg,[0,0,.08])],[.88,ad3(Wg,[0,0,.08])],[.905,Wg],[.95,H0],[1,H0]],hand=rlK(K,p);
+ const pull=p>=.66&&p<.92?Math.max(0,hand[2]-Wg[2]):0,placed=p>=.60;
+ for(const o of S.o){o.visible=placed;o.position.z=S.rz+pull}
+ rlPut(S.neu,sb3(hand,RH),p>=.24&&p<.60,1);
+ const str=pull>.004;S.band.visible=!str;
+ const P=[W[0],W[1]+.002,W[2]+pull];for(let i=0;i<2;i++){S.el[i].visible=str;if(str)rlSeg(S.el[i],sp.tips[i],P)}
+ rlCue(C,.12,'rl_out',.5);rlCue(C,.28,'rl_drop',.4);rlCue(C,.60,'rl_in');rlCue(C,.72,'rl_string');rlCue(C,.905,'rl_rack',.7);return hand}
+/* throwing knives: three knives pulled from the belt, one by one, and slotted into the fan */
+function rlKnvS(C){const{S,sp,p}=C,RH=S.ho,H0=S.h0,Pc=S.pc,K=[[0,H0]],per=.28,t00=.1;
+ for(let i=0;i<3;i++){const t0=t00+i*per,G=ad3(S.sl3[i],RH),A=ad3(G,[0,.06,.13]);K.push([t0,Pc],[t0+.05,Pc],[t0+.14,A],[t0+.20,G],[t0+.235,G])}
+ K.push([.955,H0],[1,H0]);const hand=rlK(K,p);let carry=false;
+ for(let i=0;i<3;i++){const t0=t00+i*per;const sh=p>=t0+.2;for(const o of S.kv[i])o.visible=p<.02||sh;if(p>=t0+.05&&p<t0+.2)carry=true;rlCue(C,t0+.05,'rl_drop',.4);rlCue(C,t0+.2,'rl_in',.8)}
+ rlPut(S.neu,sb3(hand,RH),carry,1);rlCue(C,.03,'rl_out',.5);rlCue(C,.9,'rl_rack',.5);return hand}
+/* cannon: a ball into the muzzle, rammed home with the ramrod, then the fuse is lit */
+function rlCnnS(C){const{S,sp,p}=C,RH=S.ho,H0=S.h0,Pc=S.pc,M=sp.w,Mq=ad3(M,[0,.02,-.17]),Mi=ad3(M,[0,0,-.02]);
+ const RR=[0,.055,-.1],rq=ad3(M,[0,.0,-.26]),rin=(f)=>ad3(M,[0,0,-.26+.3*f]);
+ const st=(a,b)=>rsg(p,a,b),ram=st(.64,.69)*(1-st(.69,.73))+st(.73,.78)*(1-st(.78,.82));
+ const K=[[0,H0],[.10,Pc],[.18,Pc],[.34,ad3(Mq,RH)],[.42,ad3(Mi,RH)],[.45,ad3(Mi,RH)],[.50,Pc],[.56,Pc],[.62,ad3(rq,RR)],[.64,ad3(rq,RR)],[.69,ad3(rin(1),RR)],[.73,ad3(rin(.0),RR)],[.78,ad3(rin(1),RR)],[.82,ad3(rin(.0),RR)],[.86,ad3(rq,RR)],[.90,ad3(sp.fz,[-.03,.02,.0])],[.95,ad3(sp.fz,[-.03,.02,.0])],[1,H0]];
+ const hand=rlK(K,p);
+ rlPut(S.neu,sb3(hand,RH),p>=.16&&p<.425,1);
+ const rodOn=p>=.54&&p<.86;if(S.rod){S.rod.visible=rodOn;if(rodOn){const rp=sb3(hand,RR);S.rod.position.set(rp[0],rp[1],rp[2])}}
+ const lit=p>=.90;for(const o of S.fz)o.visible=p<.02||lit;if(S.spk){S.spk.visible=p<.02||lit;S.spk.scale.setScalar(lit?1+.5*Math.abs(Math.sin(p*90)):1)}
+ rlCue(C,.04,'rl_out',.5);rlCue(C,.18,'rl_drop',.5);rlCue(C,.42,'rl_in',.9);rlCue(C,.69,'rl_pump',.8);rlCue(C,.78,'rl_pump',.9);rlCue(C,.90,'rl_cell',.6);return hand}
+/* golden knife: no ammo, so R shows off a flip and a twirl */
+function rlFlipS(C){const{S,p}=C,m=S.m,f=rsg(p,.14,.46),r=rsg(p,.52,.78),pv=.1,th=Math.PI*2*f;
+ m.rotation.set(S.r0.x+th,S.r0.y,S.r0.z+Math.PI*2*r);m.position.set(S.p0.x,S.p0.y+pv*Math.sin(th),S.p0.z+pv*(1-Math.cos(th)));
+ rlCue(C,.14,'rl_rack',.7);rlCue(C,.52,'rl_rack',.6);rlCue(C,.80,'rl_in',.7);return S.h0}
+Object.assign(RLST,{sling:rlSlingS,knv:rlKnvS,cnn:rlCnnS,flip:rlFlipS});
+/* prep for the new styles (parts found by position, extras built once) */
+const RLN={
+ sling:{prep(S,sp,m,F){S.o=F(sp.o);S.band=F([sp.band])[0];if(!S.o.length||!S.band)throw 0;S.rz=S.o[0].position.z;S.neu=rlMk('rock');m.add(S.neu);S.el=[rlBx(.006,.006,1,0xc62828),rlBx(.006,.006,1,0xc62828)];for(const e of S.el){e.visible=false;m.add(e)}
+  S.rst=()=>{S.band.visible=true;for(const e of S.el)e.visible=false;for(const o of S.o)o.position.z=S.rz}}},
+ knv:{prep(S,sp,m,F){S.kv=[];S.sl3=[];S.o=[];for(let i=0;i<3;i++){const x=(i-1)*.045,l=F([[x,.04,-.1],[x,.04,.03],[x,.04,0]]);if(l.length<3)throw 0;S.kv.push(l);S.o.push(...l);S.sl3.push([x,.04,0])}S.neu=rlMk('knife');m.add(S.neu)}},
+ cnn:{prep(S,sp,m,F){S.fz=F([[0,.13,0]]);S.spk=F([[0,.16,0]])[0];if(!S.fz.length||!S.spk)throw 0;S.o=S.fz.concat([S.spk]);S.neu=rlMk('ball');S.rod=rlMk('rod');m.add(S.neu,S.rod);
+  S.rst=()=>{S.rod.visible=false;S.spk.scale.setScalar(1)}}},
+ flip:{prep(S,sp,m,F){S.r0=m.rotation.clone();S.p0=m.position.clone();S.rst=()=>{m.rotation.copy(S.r0);m.position.copy(S.p0)}}}
+};
+/* ---------- the reload recipe of every new gun ---------- */
+const NXSAW=Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return[.05,.04+Math.sin(a)*.115,-.28+Math.cos(a)*.115]});
+const NXMINE=Array.from({length:6},(_,i)=>{const a=i/6*Math.PI*2;return[Math.cos(a)*.08,.085,-.1+Math.sin(a)*.08]});
+const NXSTK=Array.from({length:4},(_,i)=>[Math.cos(i*1.6)*.035,.12+Math.sin(i*1.6)*.035,-.1]);
+const NXORB=Array.from({length:4},(_,i)=>{const a=i/4*Math.PI*2;return[Math.cos(a)*.1,.05+Math.sin(a)*.1,-.52]});
+Object.assign(RLS,{
+ 'Slingshot':{st:'sling',P:'s',w:[0,.095,.03],o:[[0,.095,.03]],band:[0,.1,0],tips:[[-.06,.1,0],[.06,.1,0]],ho:[-.03,.03,.03]},
+ 'Nail Gun':{st:'mag',P:'m',d:[0,.435,-.9],o:[[0,0,-.18]],w:[0,0,-.18],n:.16,gr:.03},
+ 'Throwing Knives':{st:'knv',P:'s',w:[0,.04,0],ho:[-.03,.03,.07]},
+ 'Ricochet Rifle':{st:'mag',P:'l',d:RLU,o:[[0,-.07,-.06]],w:[0,-.07,-.06],n:.13,snd:'rl_cell',rk:[-.045,.1,0],sa:.05,sl:[[0,.075,-.1]]},
+ 'Sonic Blaster':{st:'mag',P:'m',d:[0,-1,0],o:[[0,.07,0]],w:[0,.07,0],n:.12,snd:'rl_cell',gr:.05},
+ 'Golden Knife':{st:'flip',P:'m'},
+ 'Boomerang Launcher':{st:'mag',P:'l',d:[0,-1,0],o:[[-.06,.115,-.1],[.06,.115,-.1]],w:[0,.115,-.1],n:.14,eject:false,neuk:'boom',gr:.05},
+ 'Buzzsaw Launcher':{st:'mag',P:'l',d:[-1,0,0],o:[[.05,.04,-.28],...NXSAW],w:[.05,.04,-.28],n:.14},
+ 'Grenade Launcher':{st:'brk',P:'l',pv:[0,.05,-.13],bp:[[0,.05,-.28],[0,.05,-.44],[0,.098,-.3]],fg:[0,0,-.3],bc:[0,.05,-.15],nc:1,nk:'cart',nsz:[.02,.09],nco:0x6b7a4a,ho:[-.02,-.03,-.02],post:S=>{for(const c of S.cas)c.scale.setScalar(1.8)}},
+ 'Sticky Bomb Launcher':{st:'mag',P:'l',d:[0,-1,0],o:[[0,.12,-.1],...NXSTK],w:[0,.12,-.1],n:.12,eject:false,neuk:'sticky',gr:.05},
+ 'Acid Spitter':{st:'mag',P:'m',d:[0,-1,0],o:[[0,.115,-.05]],w:[0,.115,-.05],n:.14,snd:'rl_cell',gr:.05},
+ 'Bee Gun':{st:'pour',P:'m',w:[0,.105,-.07],bc:0xffd21f,bl:[0xffd21f,0x1a1a1a],sc:0xffd21f},
+ 'Mine Layer':{st:'mag',P:'m',d:[0,-1,0],o:[[0,.085,-.1],[0,.1,-.1],...NXMINE],w:[0,.085,-.1],n:.14,gr:.05},
+ 'Pirate Cannon':{st:'cnn',P:'l',w:[0,.06,-.43],fz:[0,.13,0],ho:[-.02,.04,.0]},
+ 'Meteor Caller':{st:'mag',P:'l',d:RLU,o:[[0,.05,-.52],...NXORB],w:[0,.05,-.52],n:.14,eject:false,neuk:'ember',gr:.05,snd:'rl_cell',post:S=>{S.o=S.o.filter(o=>!(o.geometry&&o.geometry.type=='TorusGeometry'))}}
+});
+
+</script></body></html>
