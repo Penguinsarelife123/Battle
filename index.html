@@ -446,21 +446,84 @@ function vrReloadAnim(){if(wpn&&RLS[wpn.n]){let ok=false;try{ok=rlVR()}catch(e){
 const ADSD={};
 function gunTop(m){let top=-1e9;const st=(o,M)=>{if(!o.visible)return;o.updateMatrix();const N=M.clone().multiply(o.matrix);if(o.isMesh&&o.geometry){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;for(let i=0;i<8;i++){const v=new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(N);if(v.y>top)top=v.y}}for(const c of o.children)st(c,N)};st(m,new T.Matrix4());return top}
 function adsDrop(n,r){if(/^(Pistol|SMG|Shotgun|Rifle|Sniper)$/.test(n))return 0;if(ADSD[n]===undefined){let d=0;try{const top=gunTop(gunMesh(n,r||0,2));d=Math.min(.4,Math.max(0,top-.045))}catch(e){}ADSD[n]=d}return ADSD[n]}
-/* ---------- knife inspect: hold L to spin and flip the knife ---------- */
-let kIw=0,kIt=0,kIlk=0,kIph=-1;
-function kInOn(){return !!(keys.KeyL&&!paused&&!dead&&!vr&&!emo.on&&!CAR.c&&!(ka>0)&&(!HM||(wpn&&wpn.kn)))}
-function kInsp(dt){const on=kInOn();if(ka>0&&kIw>0){kIw=0;kIt=0}
- if(on&&kIw==0&&!kIlk){kIlk=1;kIt=0;kIph=-1;knifeLook(kc,wpn&&wpn.kn?'kgold':COS.eq.knife)}
- {const fa=kc.userData.fa;if(fa)fa.visible=!(kIw>0||on)}
- kIw+=((on?1:0)-kIw)*(1-Math.exp(-dt*(on?14:18)));if(!on&&kIw<.02)kIw=0;if(on&&kIw<.001)kIw=.001;
- if(on)kIt+=dt;
- if(kIw<=0){if(kIlk){kIlk=0;kIt=0;kc.scale.setScalar(1);{const fa=kc.userData.fa;if(fa)fa.visible=true}try{knifeLook(kc,COS.eq.knife)}catch(e){}}return}
- const ez=q=>q*q*(3-2*q),C=4,u=(kIt%C)/C*4,ph=Math.floor(u),p=u-ph,e=ez(p),TP=Math.PI*2;
- if(ph!=kIph){if(kIph>=0||kIt<.05)snd('rl_rack',.35);kIph=ph}
- const bt=kc.userData.bat&&kc.userData.bat.visible,pz=bt?.27:.14;let rx=0,ry=0,rz=0,hop=0;
- if(ph==0){rz=TP*2*e}else if(ph==1){rx=-TP*e;hop=Math.sin(Math.PI*p)*.1}else if(ph==2){ry=TP*e;rz=TP*e;hop=Math.sin(Math.PI*p)*.04}else{rx=-TP*2*e;rz=-TP*e;hop=Math.sin(Math.PI*p)*.14}
- const E=new T.Euler(-.25+rx,.35+ry,rz,'XYZ'),o=new T.Vector3(0,0,-pz).applyEuler(E);
- kc.rotation.order='XYZ';kc.rotation.copy(E);kc.position.set(.02-o.x,-.02+hop-o.y,-.5-o.z);kc.scale.setScalar(Math.min(1,kIw*1.15))}
+/* ---------- knife inspect (hold L): raise the knife, roll the wrist, tumble toss, pinwheel toss, slash ---------- */
+let kIw=0,kIt=0,kIG=0;
+const KI={on:0,id:'\0',d:null,fr:0,rig:0,N:16,spd:null,K:null,tr:null,sp:null,e0:0,ei0:0,col:0x8cc8ff,LOOP:6.4,
+ H:{},H1:{},H2:{},
+ PL:{x:.3,y:-.52,z:-.34,rx:.5,ry:.75,rz:0,k:1.6},
+ FL:[{ur:2.12,uc:2.74,ax:0,n:-1,h:.13},{ur:3.4,uc:4.04,ax:1,n:-2,h:.15}],
+ EV:[{t:.2,s:'ki_ting',v:.5,g:.6},{t:.95,s:'ki_ting',v:.7,g:1},{t:1.8,s:'ki_ting',v:.7,g:1},{t:2.12,s:'ki_whoosh',v:.7},{t:2.74,s:'ki_catch',v:.8,g:.9},{t:3.4,s:'ki_flick',v:.7},{t:4.04,s:'ki_catch',v:.8,g:.9},{t:4.8,s:'ki_swish',v:.9},{t:5.25,s:'ki_ting',v:.6,g:.8}],
+ m1:new T.Matrix4(),m2:new T.Matrix4(),m3:new T.Matrix4(),q1:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),
+ va:new T.Vector3(),vb:new T.Vector3(),vc:new T.Vector3(),vd:new T.Vector3(),e1:new T.Euler(),one:new T.Vector3(1,1,1),AX:new T.Vector3(1,0,0),AZ:new T.Vector3(0,0,1)};
+const KIC={kgold:0xffd24a,kfrost:0x7fd0ff,klava:0xff7a2a,kvoid:0xb46cff,bat:0xffe2a8,swordfish:0x7fd8ff};
+const kiC=(a,b,t)=>t<=a?0:t>=b?1:(t-a)/(b-a),kiEz=p=>p*p*(3-2*p),kiEo=p=>1-Math.pow(1-p,3),kiEio=p=>p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2,kiBk=p=>{const a=1.70158,b=a+1;return 1+b*Math.pow(p-1,3)+a*Math.pow(p-1,2)};
+/* where the hand and the knife are at script time u (pure: no side effects, so a toss can look up its own release and catch) */
+function kiHand(u,H,ds){const PI=Math.PI;
+ H.x=.1;H.y=-.07;H.z=-.4;H.rx=1;H.ry=.42;H.rz=0;H.k=1.25;H.o=0;
+ {const a=kiC(.25,.85,u),b=kiC(1.2,1.75,u),d=-PI*(kiEio(a)+kiEio(b));H.rz+=.3*d;H.k+=.7*d;H.z+=.035*(Math.sin(PI*a)+Math.sin(PI*b));H.y+=.012*(Math.sin(PI*a)+Math.sin(PI*b));H.rx+=.08*(Math.sin(PI*a)+Math.sin(PI*b))}
+ for(const f of KI.FL){const ur=f.ur,uc=f.uc,w=kiEz(kiC(ur-.26,ur-.05,u)),s=kiEo(kiC(ur-.05,ur+.05,u)),r=kiEz(kiC(ur+.05,ur+.4,u)),q=kiC(uc-.03,uc+.14,u);
+  H.y+=-.035*w+.065*s-.03*r-.032*Math.sin(PI*q);H.rx+=-.14*w+.38*s-.24*r-.1*Math.sin(PI*q);
+  H.o=Math.max(H.o,kiEz(kiC(ur-.06,ur+.02,u))*(1-kiEz(kiC(uc-.1,uc+.01,u))))}
+ {const aW=kiEz(kiC(4.5,4.85,u)),s0=kiC(4.85,5.03,u),aS=kiBk(s0),m=1-kiEz(kiC(5.3,5.95,u)),k=(1-aS)*aW;
+  const W=[.065,-.035,.06,-.1,-.8,-.3,-.5],S=[-.15,.055,-.1,.12,.45,.4,1.4];
+  H.x+=(W[0]*k+S[0]*aS)*m;H.y+=(W[1]*k+S[1]*aS)*m;H.z+=(W[2]*k+S[2]*aS)*m;H.rx+=(W[3]*k+S[3]*aS)*m;H.ry+=(W[4]*k+S[4]*aS)*m;H.rz+=(W[5]*k+S[5]*aS)*m;H.k+=(W[6]*k+S[6]*aS)*m}
+ H.x+=.004*Math.sin(u*1.7);H.y+=.003*Math.sin(u*2.3+1);H.x*=ds;H.y*=ds;H.z*=ds}
+function kiMix(H,P,e){for(const k of['x','y','z','rx','ry','rz','k'])H[k]=P[k]+(H[k]-P[k])*e}
+/* the knife's matrix (camera space) when it is held in the hand pose H */
+function kiKM(H,M){KI.e1.set(H.rx,H.ry,H.rz,'XYZ');KI.q1.setFromEuler(KI.e1);KI.vd.set(H.x,H.y,H.z);M.compose(KI.vd,KI.q1,KI.one);KI.q2.setFromAxisAngle(KI.AZ,H.k);KI.m3.makeRotationFromQuaternion(KI.q2);M.multiply(KI.m3)}
+function kiStar(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.1,'rgba(255,255,255,.8)');g.addColorStop(.3,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ const h=x.createLinearGradient(0,0,128,0);h.addColorStop(0,'rgba(255,255,255,0)');h.addColorStop(.5,'rgba(255,255,255,1)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.fillRect(0,62,128,4);
+ const v=x.createLinearGradient(0,0,0,128);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(.5,'rgba(255,255,255,1)');v.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=v;x.fillRect(62,0,4,128);return new T.CanvasTexture(c)}
+function kiRig(){if(KI.rig)return;KI.rig=1;const U=kc.userData,K=new T.Group();KI.K=K;U.blade.forEach(m=>K.add(m));if(U.bat)K.add(U.bat);if(U.sf)K.add(U.sf);kc.add(K);
+ const N=KI.N,g=new T.BufferGeometry(),ix=[];for(let i=0;i<N-1;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('al',new T.BufferAttribute(new Float32Array(N*2),1));g.setIndex(ix);
+ const tr=new T.Mesh(g,new T.ShaderMaterial({uniforms:{col:{value:new T.Color(0xcfe8ff)}},vertexShader:'attribute float al;varying float va;void main(){va=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 col;varying float va;void main(){gl_FragColor=vec4(col,va);}',transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide}));tr.frustumCulled=false;tr.renderOrder=998;tr.visible=false;camera.add(tr);KI.tr=tr;KI.spd=new Float32Array(N);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:kiStar(),transparent:true,depthWrite:false,depthTest:false,opacity:0}));sp.renderOrder=999;sp.visible=false;camera.add(sp);KI.sp=sp}
+function kiLook(){const id=wpn&&wpn.kn?'kgold':COS.eq.knife||'';if(id===KI.id)return;KI.id=id;
+ KI.d=id=='bat'?{ds:1.3,cz:.22,tz:-.52,hz:-.22,bz:-.38,th:.7}:id=='swordfish'?{ds:1.55,cz:.3,tz:-.72,hz:-.32,bz:-.55,th:.5}:{ds:1,cz:.1,tz:-.275,hz:-.105,bz:-.19,th:1};
+ knifeLook(kc,id||null);const st=kc.userData.st;KI.e0=st.emissive.getHex();KI.ei0=st.emissiveIntensity;KI.col=KIC[id]||0x8cc8ff}
+function kiStart(){kiRig();KI.on=1;KI.fr=1;kIt=-.28;kIG=0;KI.id='\0';kiLook();snd('ki_raise',.5)}
+function kiOff(){if(!KI.on)return;KI.on=0;kIw=0;kIt=0;kIG=0;const K=KI.K,U=kc.userData;K.position.set(0,0,0);K.quaternion.identity();K.scale.set(1,1,1);if(U.gl)U.gl.scale.set(1,1,1.4);KI.tr.visible=false;KI.sp.visible=false;KI.id='\0';try{knifeLook(kc,COS.eq.knife)}catch(e){}}
+const kiBusy=u=>KI.FL.some(f=>u>=f.ur-.01&&u<=f.uc+.14);
+function kiHard(){return !!(paused||dead||vr||emo.on||CAR.c||ka>0||flT>0||kick>.015||(wpn&&wpn.rt>0)||(HM&&!(wpn&&wpn.kn)))}
+function kInOn(){return !!keys.KeyL&&!kiHard()}
+function kInsp(dt){const hard=kiHard(),held=!!keys.KeyL&&!hard;
+ if(hard){kiOff();return}
+ if(!held&&!KI.on)return;
+ if(!KI.on)kiStart();
+ kiLook();const D=KI.d,ds=D.ds,L=KI.LOOP;let u=Math.max(0,kIt);
+ const busy=!held&&kiBusy(u%L),run=held||busy;
+ if(run){kIt+=dt;kIw=Math.min(1,kIw+dt/.38)}else kIw=Math.max(0,kIw-dt/.3);
+ if(!run&&kIw<=0){kiOff();return}
+ {const u1=Math.max(0,kIt);if(run&&dt>0)for(const e of KI.EV)if(Math.floor((u1-e.t)/L)>Math.floor((u-e.t)/L)){snd(e.s,e.v);if(e.g)kIG=Math.max(kIG,e.g)}u=u1}
+ const uu=u%L,H=KI.H,P=KI.PL,ew=held?kiBk(kIw):kiEz(kIw);
+ kiHand(uu,H,ds);kiMix(H,P,ew);
+ const swx=sxS*.9+Math.cos(bobT)*.007*bobA,swy=syS*.9-Math.abs(Math.sin(bobT))*.006*bobA-(onG?0:Math.max(-6,Math.min(6,vel.y))*.005)+Math.sin(time*1.7)*.002;
+ kc.rotation.order='XYZ';kc.position.set(H.x+swx,H.y+swy,H.z);kc.rotation.set(H.rx+syS,H.ry+sxS*1.3,H.rz-sxS*1.1);kc.updateMatrix();
+ const K=KI.K,f=KI.FL.find(f=>uu>=f.ur&&uu<=f.uc);
+ if(!f){K.position.set(0,0,0);K.quaternion.setFromAxisAngle(KI.AZ,H.k);K.scale.set(1,1,1)}
+ else{const p=(uu-f.ur)/(f.uc-f.ur),a=KI.H1,b=KI.H2,cz=D.cz;kiHand(f.ur,a,ds);kiMix(a,P,ew);kiHand(f.uc,b,ds);kiMix(b,P,ew);kiKM(a,KI.m1);kiKM(b,KI.m2);
+  KI.va.set(0,0,-cz).applyMatrix4(KI.m1);KI.vb.set(0,0,-cz).applyMatrix4(KI.m2);
+  KI.q1.setFromRotationMatrix(KI.m1);KI.q2.setFromRotationMatrix(KI.m2);KI.q3.copy(KI.q1).slerp(KI.q2,p);
+  KI.q1.setFromAxisAngle(f.ax?KI.AZ:KI.AX,f.n*Math.PI*2*p);KI.q3.premultiply(KI.q1);
+  KI.vc.set(0,0,cz).applyQuaternion(KI.q3);
+  KI.vd.set(KI.va.x+(KI.vb.x-KI.va.x)*p+swx+KI.vc.x,KI.va.y+(KI.vb.y-KI.va.y)*p+swy+f.h*ds*D.th*4*p*(1-p)+KI.vc.y,KI.va.z+(KI.vb.z-KI.va.z)*p+KI.vc.z);
+  KI.m3.compose(KI.vd,KI.q3,KI.one);KI.m2.copy(kc.matrix).invert().multiply(KI.m3);KI.m2.decompose(K.position,K.quaternion,K.scale)}
+ K.updateMatrix();
+ {const U=kc.userData,o=H.o||0;if(U.gl)U.gl.scale.set(.86+.14*o,.8-.3*o,1.12+.3*o);if(U.fist)U.fist.visible=o<.4}
+ /* blade swoosh (a ribbon between the tip and the heel of the blade, bright only when the blade moves fast) and the shine on the metal */
+ {const tr=KI.tr,N=KI.N,pa=tr.geometry.attributes.position.array,ca=tr.geometry.attributes.al.array,sp=KI.spd;KI.m1.copy(kc.matrix).multiply(K.matrix);
+  KI.va.set(0,0,D.tz).applyMatrix4(KI.m1);KI.vb.set(0,0,D.bz).applyMatrix4(KI.m1);
+  if(KI.fr){KI.fr=0;for(let i=0;i<N;i++){pa.set([KI.va.x,KI.va.y,KI.va.z,KI.vb.x,KI.vb.y,KI.vb.z],i*6);sp[i]=0}}
+  else{const px=pa[0],py=pa[1],pz=pa[2];pa.copyWithin(6,0,(N-1)*6);sp.copyWithin(1,0,N-1);pa[0]=KI.va.x;pa[1]=KI.va.y;pa[2]=KI.va.z;pa[3]=KI.vb.x;pa[4]=KI.vb.y;pa[5]=KI.vb.z;sp[0]=dt>0?kiC(.9,3.4,Math.hypot(KI.va.x-px,KI.va.y-py,KI.va.z-pz)/dt):0}
+  tr.material.uniforms.col.value.setHex(KI.col);
+  for(let i=0;i<N;i++){const q=sp[i]*Math.pow(1-i/(N-1),1.3)*.7;ca[i*2]=q;ca[i*2+1]=q*.12}
+  tr.geometry.attributes.position.needsUpdate=tr.geometry.attributes.al.needsUpdate=true;tr.visible=true;
+  kIG*=Math.exp(-dt*4);const spr=KI.sp,st=kc.userData.st;
+  if(kIG>.03){KI.vb.set(0,0,(D.tz+D.hz)/2).applyMatrix4(KI.m1);spr.position.copy(KI.vb);const s=.05+.12*kIG;spr.scale.set(s,s,1);spr.material.opacity=Math.min(1,kIG*1.2);spr.material.rotation=time*3;spr.material.color.setHex(KI.col);spr.visible=true;st.emissive.setHex(KI.col);st.emissiveIntensity=KI.ei0+kIG*1.2}
+  else{spr.visible=false;st.emissive.setHex(KI.e0);st.emissiveIntensity=KI.ei0}}
+ /* the gun drops out of view while the knife is up */
+ {const we=kiEz(kIw);hc.position.y-=.46*we;hc.position.x+=.1*we;hc.rotation.x-=.55*we}}
 function viewmodels(dt){const aim=!paused&&!dead&&wpn&&rmb&&wpn.rt<=0?1:0;aimT+=(aim-aimT)*Math.min(1,dt*10);kick*=Math.exp(-dt*12);ka=Math.max(0,ka-dt);
  crK+=((!dead&&!paused&&!emo.on&&(keys.ControlLeft||keys.ControlRight||keys.KeyC)?1:0)-crK)*(1-Math.exp(-dt*12));const ae=aimT*aimT*(3-2*aimT),lt=dead||paused||emo.on||CAR.c?0:(keys.KeyE?1:0)-(keys.KeyQ?1:0);lean+=(lt-lean)*(1-Math.exp(-dt*9));
  if(rcP>1e-5){const a=rcP*(1-Math.exp(-dt*38));camera.rotation.x=Math.min(1.5,camera.rotation.x+a);rcP-=a}
@@ -630,7 +693,7 @@ function laserUpdate(){const on=vr&&wpn&&wpn.rt<=0;laser.visible=dot.visible=!!o
 const cv=document.createElement('canvas');cv.width=512;cv.height=384;const cx=cv.getContext('2d'),tex=new T.CanvasTexture(cv),wr=new T.Mesh(new T.PlaneGeometry(.16,.12),new T.MeshBasicMaterial({map:tex,transparent:true}));wr.position.set(0,.05,.04);wr.rotation.x=-1.2;hands[0].g.add(wr);const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const endC=ec.getContext('2d'),endT=new T.CanvasTexture(ec);endT.encoding=T.sRGBEncoding;const endM=new T.Mesh(new T.PlaneGeometry(1.4,.7),new T.MeshBasicMaterial({map:endT,transparent:true,depthTest:false}));endM.position.set(0,0,-1.6);endM.renderOrder=999;endM.visible=false;camera.add(endM);const vc=document.createElement('canvas');vc.width=vc.height=256;const vx=vc.getContext('2d'),vg=vx.createRadialGradient(128,128,70,128,128,128);vg.addColorStop(0,'rgba(255,255,255,0)');vg.addColorStop(1,'rgba(255,255,255,1)');vx.fillStyle=vg;vx.fillRect(0,0,256,256);const vig=new T.Mesh(new T.PlaneGeometry(1.8,1.8),new T.MeshBasicMaterial({map:new T.CanvasTexture(vc),transparent:true,depthTest:false,opacity:0,color:0xff5a5a}));vig.position.set(0,0,-.5);vig.renderOrder=998;vig.visible=false;camera.add(vig);
 function noise(c,rep){const k=document.createElement('canvas');k.width=k.height=256;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,256,256);for(let i=0;i<70;i++){const px=rnd()*256,py=rnd()*256,r=18+rnd()*40,v=rnd()>.5?'255,255,255':'0,0,0';for(const ox of[-256,0,256])for(const oy of[-256,0,256]){const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r);g.addColorStop(0,'rgba('+v+',.07)');g.addColorStop(1,'rgba('+v+',0)');x.fillStyle=g;x.fillRect(px+ox-r,py+oy-r,2*r,2*r)}}for(let i=0;i<5000;i++){const v=rnd()>.5?255:0;x.fillStyle='rgba('+v+','+v+','+v+',.045)';x.fillRect(rnd()*256,rnd()*256,2,2)}const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=AN;return t}
 function dome(top,hor){const geo=new T.SphereGeometry(450,32,16),c=[],a=geo.attributes.position,t=new T.Color(top),h=new T.Color(hor),k=new T.Color();for(let i=0;i<a.count;i++){k.copy(h).lerp(t,Math.pow(Math.max(0,a.getY(i)/450),.6));c.push(k.r,k.g,k.b)}geo.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));m.renderOrder=-1;domeM=m;world.add(m)}
-const CT=['CONTROLS','VR: swing arms against surfaces to move','VR: click a thumbstick + push down/up = lower/raise yourself','R trigger shoot, R grip reload, L trigger swap gun, L grip heal','Left hand has a hidden knife: swing fast to draw it and stab','Laser sight shows where your gun aims (turns green when you aim down sights: hold the gun up to your face)','Dead / spectating: Menu button (or X Y A B) = back to lobby','Terminal keyboard (VR: poke it, PC: aim + click): arrows and ENTER are on it','VR lobby: your view is at PC height (hands stay put); in a game it goes back down','VR: hold B (right controller) = aim down sights, the gun comes up in front of your face','Thumbstick left/right = snap turn','Touch chests and buttons to use them','PC: WASD move, Shift sprint, Space jump','Left click = shoot, V = knife, hold L = spin the knife','Hold right click (or F) = aim down sights, R = reload','F pick up, H heal, G grenade, X drop, 1-5 switch, Q E lean, M map, N zoom minimap, Shift+M mute','Just move the mouse to look (arrow keys also turn)'];
+const CT=['CONTROLS','VR: swing arms against surfaces to move','VR: click a thumbstick + push down/up = lower/raise yourself','R trigger shoot, R grip reload, L trigger swap gun, L grip heal','Left hand has a hidden knife: swing fast to draw it and stab','Laser sight shows where your gun aims (turns green when you aim down sights: hold the gun up to your face)','Dead / spectating: Menu button (or X Y A B) = back to lobby','Terminal keyboard (VR: poke it, PC: aim + click): arrows and ENTER are on it','VR lobby: your view is at PC height (hands stay put); in a game it goes back down','VR: hold B (right controller) = aim down sights, the gun comes up in front of your face','Thumbstick left/right = snap turn','Touch chests and buttons to use them','PC: WASD move, Shift sprint, Space jump','Left click = shoot, V = knife, hold L = knife tricks','Hold right click (or F) = aim down sights, R = reload','F pick up, H heal, G grenade, X drop, 1-5 switch, Q E lean, M map, N zoom minimap, Shift+M mute','Just move the mouse to look (arrow keys also turn)'];
 $('cp').innerHTML=CT.map((t,i)=>i?t:'<b>'+t+'</b>').join('<br>');
 function board(x,y,z,ry){const k=document.createElement('canvas');k.width=1024;k.height=704;const c=k.getContext('2d');c.fillStyle='#10161a';c.fillRect(0,0,1024,704);c.strokeStyle='#7cfc9a';c.lineWidth=8;c.strokeRect(8,8,1008,688);c.textBaseline='middle';c.fillStyle='#7cfc9a';c.font='bold 64px system-ui';c.fillText(CT[0],36,64);c.fillStyle='#fff';{const sp=Math.min(52,540/Math.max(1,CT.length-2)),fs=sp<46?30:36;CT.slice(1).forEach((t,i)=>{fit(c,t,950,fs);c.fillText(t,36,130+i*sp)})}const tx=new T.CanvasTexture(k);tx.encoding=T.sRGBEncoding;tx.anisotropy=AN;const m=new T.Mesh(new T.PlaneGeometry(4,2.75),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);m.rotation.y=ry;world.add(m)}
 function box(x,z,w,h,d,c,y=0,vis=true,tk){tk=tk||curTk||'stone';const key=tk+c;let mt=MCH[key];if(!mt){const t=ptex(tk);mt=MCH[key]=new T.MeshStandardMaterial({color:c,roughness:.85,map:t,bumpMap:t,bumpScale:tk=='brick'?2:1})}
@@ -2280,9 +2343,9 @@ function ewDraw(){const c=ew.ctx;if(!c)return;c.clearRect(0,0,400,400);const R=1
   c.fillStyle='#fff';c.font='bold 28px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(EMN[i],200+Math.cos(ca)*112,200+Math.sin(ca)*112)}
  c.beginPath();c.arc(200,200,r-6,0,6.283);c.fillStyle='rgba(18,24,34,.8)';c.fill();c.fillStyle='#e9eef5';c.font='bold 17px system-ui';c.fillText(ew.sel>=0?EMN[ew.sel]:'Cancel',200,200);
  c.beginPath();c.arc(200+ew.x,200+ew.y,8,0,6.283);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle='#e0997a';c.stroke()}
-const PATCH={ver:'v204',date:'Dec 25',
+const PATCH={ver:'v205',date:'Dec 25',
  cols:[
-  {t:'MAJOR UPDATE',s:'v198 - v204',c:'#ffd54f',b:['All 15 new guns: real mag swaps','Knife flip, ramrod, pouch + more','Short range guns now shoot far','The farther the shot, the less aim','Boomerang, bees, grenades go farther','Knives: hold L to spin + flip']},
+  {t:'MAJOR UPDATE',s:'v198 - v205',c:'#ffd54f',b:['All 15 new guns: real mag swaps','Knife flip, ramrod, pouch + more','Short range guns now shoot far','The farther the shot, the less aim','Boomerang, bees, grenades go farther','Hold L: knife tosses + tricks']},
   {t:'ALSO NEW',s:'v186 - v197',c:'#8ad4ff',b:['15 new guns: Gun Game + Sandbox','Country map: 1 in 4 BR games','Drive cars: F in / out, Q / E shoot','BR teams: last team standing','Team size follows lobby players','Team kills + teammates-alive HUD']},
   {t:'FIXES + BALANCE',s:'v189 - v198',c:'#ff9ecb',b:['Golden Knife: R flips the knife','Max health 30% lower (heals same)','Sniper damage 40% lower','Bots curse back harder','Cars no longer wreck each other','No teams in Gun Game']}]};
 const CARS=[],CAR={c:null,pk:0,side:-1,hit:0,shake:0,t:0},mmRd=[],CSM=[],ENG={o:null,g:null,f:null},CTR={nodes:[],adj:[],segs:[],spawn:[-189.5,.2],wind:null};let STORM0=520,MINI=false,GG=false,CTRY=false,CTCH=false,SK=[0xd9a47c,0xb67b57,0x8a5a3c,0xf0c8a0,0x5b3a29,0xe8b896],HR=[0x222222,0x6b3b1a,0x111111,0xc9a24a,0x8a2b1c,0xdddddd],SC=[0xd32f2f,0x1976d2,0x388e3c,0xfbc02d,0x7b1fa2,0xf57c00,0x00acc1,0xe91e63,0x5d4037,0x455a64,0xafb42b,0x6d4c41],NM=['Rex','Mia','Kai','Zoe','Jax','Luna','Finn','Ivy','Axel','Nova','Remy','Sage','Dax','Lexi','Orin','Pia','Bo','Cass','Dune','Echo','Fox','Gia','Hux','Isa','Jett','Kit','Lux','Max','Neo','Opal','Pax','Quin'];
@@ -3818,7 +3881,7 @@ const clk=new T.Clock();let acc=0;
 R.setAnimationLoop(()=>{if(qCtx)return;qTick();stgTick();if(++shT>=SHE){shT=0;R.shadowMap.needsUpdate=true}const dt=Math.min(clk.getDelta(),.05)||.016;
  if(!paused){time+=dt;cd=Math.max(cd-dt,-.12);fireQ=Math.max(0,fireQ-dt);kcd-=dt;if(batT>0){batT-=dt;if(batT<=0&&!dead&&!vr)stab(true)}flT-=dt;if(wpn&&wpn.rt>0){wpn.rt-=dt;if(wpn.rt<=0){const nd=wpn.m-wpn.a,t=wpn.inf||mode=='sb'?nd:Math.min(nd,wpn.res);wpn.a+=t;if(!wpn.inf&&mode!='sb')wpn.res-=t}}snapTurn(dt);playerUpdate(dt);botsUpdate(dt);carsTick(dt);if(mode=='sb')sbClamp();gUpdate(dt);netTick(dt);rules(dt);world2(dt);if(dead)killCam(dt);if(HM&&(HZ.js||HZ.cut))hCamPost(dt);acc+=dt;if(acc>.2){acc=0;hud()}
   tracers=tracers.filter(x=>{x.t-=dt;if(x.t<=0){scene.remove(x.m);if(x.dz)x.m.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}})}return x.t>0});sun.position.set(rig.position.x+30,60,rig.position.z+20);sun.target.position.copy(rig.position)}
- const gv=!!wpn&&!knife,nn=wpn?wpn.n+wpn.r:'';if(nn!=lastN){lastN=nn;swT=0;[hv,hv2,hc].forEach(g=>{const h=g.children[0];h.clear();h.userData.fl=null;if(nn){const m=gunMesh(wpn.n,wpn.r,QL>=2?1:0);h.add(m);h.userData.fl=m.userData.fl;if(m.userData.dual){if(g===hv)m.userData.dual.l.visible=false;else if(g===hv2){m.userData.dual.r.visible=false;m.userData.dual.l.position.x=0}}if(g===hc&&m.userData.stk)for(const q of m.userData.stk)q.visible=false}})}if(!hc.userData.gm){const m=gMesh();m.scale.setScalar(.42);m.position.set(0,.02,-.1);hc.add(m);hc.userData.gm=m}hc.userData.gm.visible=hgOn()&&!emo.on;healVis(hhOn()&&!emo.on?inv[sel]:null);[hv,hv2,hc].forEach(g=>{const h=g.children[0];h.visible=gv;if(g===hc){h.position.set(0,0,0);h.scale.setScalar(1)}const m2=h.children[0],du=m2&&m2.userData.dual;if(du){const on=flT>0;m2.userData.fl.visible=on&&dualSide==0&&g!==hv2;m2.userData.fl2.visible=on&&dualSide==1&&g!==hv}else if(h.userData.fl)h.userData.fl.visible=flT>0;g.children[1].visible=false});hv2.visible=vr&&!!wpn&&!knife&&wpn.n=='Dual Pistols';if(wpn&&wpn.by)try{babyAnim()}catch(e){}endM.visible=ended&&vr;hv.visible=vr;hc.visible=!vr&&!dead&&emo.k<.05&&!(aimT>.8&&wpn&&(wpn.n=='Sniper'||wpn.n=='Rifle'))&&!(kbat&&ka>0)&&!(kIw>0)&&!(CAR.c&&CAR.pk<.4);if(ew.open&&(paused||dead))ewClose(false);kc.visible=!vr&&!dead&&(ka>0||kIw>0);kvT-=dt;kv.visible=vr&&kvT>0;vrEye(dt);vrAdsPose(dt);laserUpdate();try{vcTick(dt)}catch(e){}diTick(dt);if(!vr){viewmodels(dt);emoUpdate(dt);gAimUpdate();if(++mmN%(QL>=1?6:3)==0){drawMap();if(mapOpen)drawBig()}}else{if(FPA.g)FPA.g.visible=false;$('ch').style.display='none';$('scope').style.display='none';gAimUpdate();vrReloadAnim()}if(domeM)domeM.position.copy(rig.position);stgRender();if(vr){const hy=camera.position.y;if(hy>.4&&hy<2.6)VHEAD=hy}});
+ const gv=!!wpn&&!knife,nn=wpn?wpn.n+wpn.r:'';if(nn!=lastN){lastN=nn;swT=0;[hv,hv2,hc].forEach(g=>{const h=g.children[0];h.clear();h.userData.fl=null;if(nn){const m=gunMesh(wpn.n,wpn.r,QL>=2?1:0);h.add(m);h.userData.fl=m.userData.fl;if(m.userData.dual){if(g===hv)m.userData.dual.l.visible=false;else if(g===hv2){m.userData.dual.r.visible=false;m.userData.dual.l.position.x=0}}if(g===hc&&m.userData.stk)for(const q of m.userData.stk)q.visible=false}})}if(!hc.userData.gm){const m=gMesh();m.scale.setScalar(.42);m.position.set(0,.02,-.1);hc.add(m);hc.userData.gm=m}hc.userData.gm.visible=hgOn()&&!emo.on;healVis(hhOn()&&!emo.on?inv[sel]:null);[hv,hv2,hc].forEach(g=>{const h=g.children[0];h.visible=gv;if(g===hc){h.position.set(0,0,0);h.scale.setScalar(1)}const m2=h.children[0],du=m2&&m2.userData.dual;if(du){const on=flT>0;m2.userData.fl.visible=on&&dualSide==0&&g!==hv2;m2.userData.fl2.visible=on&&dualSide==1&&g!==hv}else if(h.userData.fl)h.userData.fl.visible=flT>0;g.children[1].visible=false});hv2.visible=vr&&!!wpn&&!knife&&wpn.n=='Dual Pistols';if(wpn&&wpn.by)try{babyAnim()}catch(e){}endM.visible=ended&&vr;hv.visible=vr;hc.visible=!vr&&!dead&&emo.k<.05&&!(aimT>.8&&wpn&&(wpn.n=='Sniper'||wpn.n=='Rifle'))&&!(kbat&&ka>0)&&!(kIw>.97)&&!(CAR.c&&CAR.pk<.4);if(ew.open&&(paused||dead))ewClose(false);kc.visible=!vr&&!dead&&(ka>0||kIw>0);kvT-=dt;kv.visible=vr&&kvT>0;vrEye(dt);vrAdsPose(dt);laserUpdate();try{vcTick(dt)}catch(e){}diTick(dt);if(!vr){viewmodels(dt);emoUpdate(dt);gAimUpdate();if(++mmN%(QL>=1?6:3)==0){drawMap();if(mapOpen)drawBig()}}else{if(FPA.g)FPA.g.visible=false;$('ch').style.display='none';$('scope').style.display='none';gAimUpdate();vrReloadAnim()}if(domeM)domeM.position.copy(rig.position);stgRender();if(vr){const hy=camera.position.y;if(hy>.4&&hy<2.6)VHEAD=hy}});
 start('lobby');try{applyColor();makeDummy();tmDraw()}catch(e){}netInit();fbOwner();szInit();muteBadge();muWidget();if(window.AudioContext||window.webkitAudioContext)setInterval(muTick,100);msg='Walk up to the computer: arrows + Enter, or click the screen';
 function interact(){if(CAR.c){if(time-(CAR.t||0)>.4)carExit();return}const it=nearItem();if(it)act(it)}
 document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(b.dataset.c){const c=$('cp');c.style.display=c.style.display=='none'?'block':'none';return}
@@ -4426,6 +4489,15 @@ function nxShoot(o,dir){const w=wpn;if(cd>0||!w||w.rt>0||dead)return;if(w.a<=0&&
  cd+=w.fr;if(mode!='sb'&&!w.kn)w.a--;flT=.07;kick=w.kk||.05;snd(w.n,.8);if(!vr)rcP+=w.rc||.01;
  try{NXF[w.nx](w,o,dir)}catch(e){if(window.__dbg)console.log('NXERR',e.stack)}
  netFlush();if(w.a<=0&&!w.kn)reload();return true}
+/* knife inspect sounds */
+Object.assign(SND,{
+ ki_raise:v=>{aNoise(.2,.1*v,1100,1,'bandpass');aTone(420,700,.09,'sine',.04*v)},
+ ki_whoosh:v=>{aNoise(.16,.12*v,450,2,'bandpass');aNoise(.16,.16*v,800,2,'bandpass',.07);aNoise(.16,.12*v,1400,2,'bandpass',.14)},
+ ki_flick:v=>{aNoise(.1,.18*v,1700,2,'bandpass');aTone(800,2000,.08,'sine',.04*v)},
+ ki_swish:v=>{aNoise(.22,.3*v,1200,1.5,'bandpass');aNoise(.12,.15*v,3200,1,'bandpass',.04)},
+ ki_ting:v=>{aTone(3150,3050,.4,'sine',.06*v);aTone(4720,4600,.28,'sine',.035*v);aNoise(.03,.08*v,7500,1,'highpass')},
+ ki_catch:v=>{aNoise(.05,.2*v,2600,1,'bandpass');aTone(1900,950,.05,'square',.06*v);aTone(150,70,.09,'sine',.18*v);aTone(3300,3200,.25,'sine',.04*v,.02)}
+});
 /* ---------- sounds ---------- */
 Object.assign(SND,{
  'Slingshot':v=>{aTone(220,90,.1,'triangle',.22*v);aNoise(.05,.12*v,2400)},
